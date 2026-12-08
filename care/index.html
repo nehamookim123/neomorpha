@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient Care Guide</title>
+<meta name="claude:search" content="A patient care guide for an aesthetic and plastic surgery clinic. Patients pick their procedure, such as Botox, fillers, threads, HydraFacial, peels, lasers, CO2, laser hair reduction, HIFU, pigmentation or body contouring, and read what it is, precautions, before and after instructions, and when to return. Burgundy, gold and blush design that works on phones, reached from QR codes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, reassuring, clinical but warm — like a printed aftercare card from a good clinic
+   IDEA: a folded care card: pick your treatment, open its card
+   PICTURE: the treatment menu itself, then one card per procedure
+   COLOUR and TYPE: alabaster blush ground, deep burgundy wine, gold accent, warm grey; Marcellus + Manrope
+   LAYOUT: one column on phones, menu grid on wider screens; chips jump between sections */
+:root{color-scheme:light dark;--bg:light-dark(#f6ece8,#1d1216);--card:light-dark(#fffaf8,#2a1a20);--ink:light-dark(#2b2125,#f3e9e6);--mute:light-dark(#6e6266,#bfaeb2);--wine:light-dark(#6b1e32,#e7a3b4);--wine-bg:light-dark(#6b1e32,#4a1524);--gold:light-dark(#a8823e,#d8b46e);--line:light-dark(#e6d6d1,#3d2930);--alert:light-dark(#fbe6e6,#3d1a1a);--alert-ink:light-dark(#8a1c1c,#ffb4b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--wine)}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(5vw,16px)}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--wine-bg);color:#fbeff1;padding:22px 0 26px}
+.top .wrap{display:flex;align-items:center;gap:14px}
+.mark{flex:none;width:46px;height:46px}
+.brand b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:21px;letter-spacing:.02em}
+.brand span{font-size:13.5px;opacity:.85}
+</style>
+<header class="top">
+  <div class="wrap">
+    <svg class="mark" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21.5" fill="none" stroke="#d8b46e" stroke-width="1.2"/><path d="M14 31V15l18 16V15" fill="none" stroke="#d8b46e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="brand"><b>Clinique Neo Morpha</b><span>Neo Sculpt · Dr. Neha Mookim, Plastic Surgeon</span></div>
+  </div>
+</header>
+
+<style>
+.home{padding:34px 0 48px}
+.home h1{font-size:clamp(32px,6vw,46px);color:var(--wine)}
+.home p.lead{color:var(--mute);margin:10px 0 26px;max-width:58ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:14px;padding:16px 18px;min-height:76px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--gold);transform:translateY(-2px);outline:none}
+.tile i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--wine-bg);color:#f2d9a0;font-style:normal;font-family:Marcellus,serif;font-size:16px}
+.tile b{display:block;font-weight:700;font-size:16.5px}
+.tile span{display:block;font-size:13.5px;color:var(--mute);line-height:1.35}
+</style>
+<main id="home" class="home wrap">
+  <h1>Your treatment care guide</h1>
+  <p class="lead">Choose the treatment you are having or have just had. You will find what it involves, how to prepare, how to look after yourself afterwards, and when to come back.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.proc{display:none;padding:22px 0 40px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;text-decoration:none;color:var(--wine)}
+.proc h1{font-size:clamp(32px,6vw,48px);color:var(--wine);margin:6px 0 8px}
+.proc .sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.facts span{font-size:13.5px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.facts b{color:var(--gold);font-weight:700}
+.chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:8px}
+.chips a{flex:none;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);white-space:nowrap}
+.chips a:hover{border-color:var(--gold)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+.sec h2{font-size:23px;color:var(--wine);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.sec h2 em{font-style:normal;width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.sec p{margin:0 0 8px}
+.sec ul{margin:0;padding-left:20px}.sec li{margin:6px 0}
+.video{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.play{flex:none;width:64px;height:64px;border-radius:50%;background:var(--wine-bg);display:grid;place-items:center}
+.video div{flex:1 1 240px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--wine-bg);color:#fbeff1;text-decoration:none;font-weight:600;margin-top:6px}
+.soon{font-size:13.5px;color:var(--mute)}
+.urgent{background:var(--alert);border-color:transparent;color:var(--alert-ink)}
+.urgent h2{color:var(--alert-ink)}.urgent h2 em{background:var(--alert-ink)}
+</style>
+<article id="proc" class="proc wrap" aria-live="polite"></article>
+
+<style>
+.foot{background:var(--wine-bg);color:#f3e2e5;padding:30px 0 40px;font-size:14.5px}
+.foot h3{font-size:22px;color:#f2d9a0;margin-bottom:8px}
+.foot p{margin:4px 0}.foot a{color:#f2d9a0}
+.foot .note{opacity:.8;font-size:13.5px;margin-top:16px;max-width:64ch}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <h3>Questions after your treatment?</h3>
+    <p>Call or WhatsApp the clinic: <a href="https://wa.me/918292682859">82926 82859</a></p>
+    <p>4th Floor, Shop 413–414, Panache 99 Building, Circular Road, Lalpur, Ranchi (opposite Ranchi Women's College, Arts Block)</p>
+    <p>Open every day, 9:30 am – 10:00 pm</p>
+    <p class="note">This guide supports, and does not replace, the instructions your doctor gives you in person. Do not stop any prescribed medicine without asking your doctor. In an emergency, go to the nearest hospital or call 112.</p>
+  </div>
+</footer>
+
+<script>
+{
+const P=[
+{id:'botox',ic:'Bx',name:'Botox (anti-wrinkle injections)',tag:'Softens forehead, frown and crow’s-feet lines',facts:[['Time','15–20 min'],['Downtime','None'],['Results','3–5 days, full at 2 weeks'],['Lasts','3–4 months']],
+about:['Botulinum toxin is a purified protein that gently relaxes the muscles that cause expression lines. Very fine injections are placed into marked points. Most people describe it as a quick pinch, and you can go back to work straight away.'],
+video:'Shows how your face is assessed and marked, how the tiny injections are given, and what to do in the first 4 hours afterwards.',
+care:['Tell us if you are pregnant, planning pregnancy or breastfeeding — we will not treat you during this time.','Tell us about any muscle or nerve condition (such as myasthenia gravis), and any previous reaction to Botox.','Tell us about all medicines, especially blood thinners and antibiotics.','We do not inject skin with an active infection, rash or cold sore.'],
+before:['If your doctor agrees, avoid aspirin, painkillers like ibuprofen, fish oil and vitamin E for 2–3 days to reduce bruising.','Avoid alcohol for 24 hours before.','Come with a clean face, without makeup.','Have a wedding or event coming? Plan your treatment at least 2 weeks before.'],
+after:['Stay upright for 4 hours — do not lie down or bend over for long.','Do not rub, massage or press the treated area for 24 hours.','Avoid exercise, sauna, steam, facials and hot yoga for 24 hours.','Small bumps and redness settle within an hour. A tiny bruise may appear and fades in a few days.','A mild headache can happen on the first day; paracetamol is fine.'],
+follow:['Come back at 2 weeks so we can check the result and do a touch-up if needed.','Plan your next treatment in 3–4 months, when movement returns.'],
+urgent:['Difficulty swallowing, speaking or breathing — go to the nearest hospital immediately.','A drooping eyelid or eyebrow, or blurred or double vision — call us the same day.']},
+
+{id:'fillers',ic:'Fi',name:'Dermal fillers',tag:'Lips, cheeks, chin, jawline, under-eye and folds',facts:[['Time','30–45 min'],['Downtime','2–7 days swelling'],['Results','Immediate, settles in 2 weeks'],['Lasts','9–18 months']],
+about:['Fillers are a soft gel made of hyaluronic acid, a substance already found in your skin. They restore lost volume, define contours and soften folds. Numbing cream is applied first, and most fillers also contain a local anaesthetic.','Hyaluronic acid fillers can be dissolved if ever needed.'],
+video:'Shows numbing, how the filler is placed with a fine needle or blunt cannula, and the gentle moulding at the end.',
+care:['Tell us if you are pregnant or breastfeeding — we will not treat you during this time.','Tell us if you get cold sores (especially before lip filler); you may need tablets beforehand.','Tell us about autoimmune disease, recent illness, recent vaccination or dental work, and any filler you have had before, including permanent fillers.','We do not inject skin with an active infection, acne flare or rash.'],
+before:['If your doctor agrees, avoid aspirin, ibuprofen, fish oil and vitamin E for 5–7 days.','Avoid alcohol for 24–48 hours before.','Avoid dental treatment for 2 weeks before and after.','Avoid booking within 2 weeks of a big event.','Come without makeup.'],
+after:['Swelling and bruising are normal for 2–7 days; lips swell the most and look their worst on day 2.','Use a cold pack wrapped in cloth, 10 minutes at a time, on the first day.','Do not press, massage or wear tight masks or glasses on the area unless we told you to.','Avoid exercise, sauna, steam and alcohol for 48 hours.','Sleep on your back with your head raised for 2 nights.','No facials, lasers or dental work for 2 weeks.'],
+follow:['Come back at 2 weeks to review the result once swelling has settled.','Plan a top-up in 9–18 months, depending on the area.'],
+urgent:['This is rare but serious: increasing or severe pain, or skin that turns white, blue, grey or blotchy near the treated area — call us immediately, day or night.','Any change in your vision after filler — go to emergency and call us immediately.','Redness, heat, hard lumps or fever days or weeks later — call us the same day.']},
+
+{id:'threads',ic:'Th',name:'Thread lift',tag:'Lifts the cheeks, jawline, neck and brows',facts:[['Time','45–60 min'],['Downtime','5–7 days'],['Results','Lift now, collagen over 2–3 months'],['Lasts','12–18 months']],
+about:['Dissolvable medical threads (PDO or PCL) are placed under the skin through tiny entry points after local anaesthetic. They lift sagging tissue and stimulate your own collagen. The threads dissolve on their own over several months.','Threads suit mild to moderate sagging; very heavy sagging may need surgery for a good result.'],
+video:'Shows how the lift directions are marked, numbing of the entry points, placing the threads and the final adjustment.',
+care:['Tell us if you are pregnant or breastfeeding.','Tell us about blood thinners, bleeding problems, diabetes, autoimmune disease or a tendency to keloid scars.','We do not treat skin with active acne or infection in the area.'],
+before:['If your doctor agrees, avoid aspirin, ibuprofen, fish oil and vitamin E for 7 days.','No alcohol for 48 hours before.','No dental treatment for 2 weeks before.','Wash your hair the night before — you should not touch your face much for a few days after.','Keep 5–7 days free of important social events.'],
+after:['Swelling, bruising, tightness and small dimples or puckering are normal and settle in 1–2 weeks. Do not try to press them out.','Sleep on your back with your head raised for 1 week.','For 2 weeks avoid opening your mouth very wide, chewing hard or chewy food, big yawns and strong facial expressions.','No facial massage, facials, dental work or face-down lying for 3–4 weeks.','No gym for 1 week; no sauna or steam for 2 weeks.','Keep the entry points clean and take any medicines exactly as prescribed. Avoid makeup over the entry points for 48 hours.'],
+follow:['Review at 7–10 days.','Review again at 4–6 weeks to check the lift.','Repeat treatment is usually discussed at 12–18 months.'],
+urgent:['Increasing pain, redness, warmth, pus or fever — call us the same day.','A thread end poking through the skin — do not pull it; call us.']},
+
+{id:'hydrafacial',ic:'Hy',name:'HydraFacial',tag:'Deep cleansing, exfoliation and hydration',facts:[['Time','30–60 min'],['Downtime','None'],['Results','Glow the same day'],['Repeat','Every 3–4 weeks']],
+about:['A medical-grade facial that cleanses, gently exfoliates, removes blackheads with painless suction, and then infuses hydrating and antioxidant serums. It is relaxing and suits most skin types.'],
+video:'Shows the three steps — cleanse and peel, extract, and hydrate — and what your skin will look like straight after.',
+care:['Tell us if you have used isotretinoin (acne tablets) in the last 6 months.','Tell us if you are pregnant, or are allergic to aspirin or salicylic acid.','We postpone treatment if you have sunburn, an active rash, cold sore or broken skin.'],
+before:['Stop retinol, tretinoin, AHA/BHA acids and scrubs 3–5 days before.','No waxing, threading or laser on the face for 5–7 days before.','Come without heavy makeup.'],
+after:['Mild pinkness can last 1–2 hours.','Avoid makeup for the rest of the day if you can.','Use sunscreen SPF 30 or more.','No scrubs, retinol or acids for 48 hours.','Avoid sauna, swimming and heavy sweating for 24 hours.'],
+follow:['For maintenance, come back every 3–4 weeks.','For acne, dullness or pigmentation, a course of 4–6 sessions works best.'],
+urgent:['Burning, swelling or rash that does not settle within a day — call us.']},
+
+{id:'peel',ic:'Pe',name:'Chemical peel',tag:'Acne, marks, dullness, pigmentation and fine lines',facts:[['Time','20–30 min'],['Downtime','3–7 days light peeling'],['Results','After 1–2 weeks'],['Course','4–6 sessions']],
+about:['A carefully chosen acid solution is applied to remove the tired outer layer of skin, so fresher skin grows in its place. You may feel tingling or warmth for a few minutes. The type and strength of peel is chosen for your skin.'],
+video:'Shows skin cleansing, application of the peel, how it is neutralised, and what normal peeling looks like over the next few days.',
+care:['Tell us if you are pregnant or breastfeeding.','Tell us if you have used isotretinoin in the last 6 months, or are allergic to aspirin.','Tell us if you get cold sores, keloid scars, or have recently been in the sun or tanned.','We do not peel skin with open wounds, active infection or sunburn.'],
+before:['If you were given a priming cream, use it exactly as advised.','Stop retinol, tretinoin, scrubs and other acids 5–7 days before.','No waxing, threading or bleaching on the area for 1 week before.','Use sunscreen daily for 2 weeks before.'],
+after:['Tightness, redness and light peeling for 3–7 days are normal.','Do not pick or pull off flakes — this can cause marks.','Use only a gentle cleanser and plain moisturiser until peeling stops.','Use sunscreen SPF 30 or more and reapply every 3 hours outdoors.','No retinol, scrubs or acids for 7 days.','Avoid sauna, swimming, heavy exercise and direct sun for 48 hours.'],
+follow:['Your next peel is usually in 2–4 weeks.','A course of 4–6 sessions gives the best result; we review your progress at each visit.'],
+urgent:['Blisters, oozing, yellow crusts, severe burning or dark patches — call us the same day.']},
+
+{id:'laser',ic:'La',name:'Laser toning & skin laser',tag:'Pigment, uneven tone, open pores and tattoos',facts:[['Time','15–30 min'],['Downtime','Minimal'],['Results','Gradual over sessions'],['Repeat','Every 2–4 weeks']],
+about:['A laser sends quick pulses of light that break up excess pigment and stimulate collagen. You feel a light snapping, like a rubber band. Most people return to work the same day.'],
+video:'Shows eye protection, how the laser passes over the skin, what you will feel, and immediate aftercare.',
+care:['Tell us if you are pregnant, have epilepsy, vitiligo or keloid scars.','Tell us about isotretinoin in the last 6 months and any medicine that makes you sun-sensitive.','We postpone treatment if your skin is tanned or sunburnt.'],
+before:['Avoid sun exposure and tanning for 2 weeks before.','Stop retinol and acids 5 days before.','No waxing, threading or bleaching on the area for 1 week before.','Come with clean skin, no makeup or perfume.'],
+after:['Redness and warmth for a few hours is normal; a cool pack helps.','Use sunscreen SPF 30 or more every day.','Avoid hot showers, sauna, gym and swimming for 24–48 hours.','No retinol, scrubs or acids for 3–5 days.','For tattoo removal: keep the area clean, do not scratch scabs or burst blisters.'],
+follow:['Skin and pigment treatments: every 2–4 weeks for 4–8 sessions.','Tattoo removal: every 6–8 weeks.'],
+urgent:['Blisters, crusting, oozing or burning that does not settle — call us the same day.']},
+
+{id:'co2',ic:'CO₂',name:'Fractional CO2 laser',tag:'Acne scars, open pores, wrinkles and scars',facts:[['Time','1–1.5 hrs with numbing'],['Downtime','5–7 days'],['Results','Build over 3 months'],['Course','3–5 sessions']],
+about:['The CO2 laser makes thousands of microscopic treatment zones in the skin. As these heal, the skin remakes collagen, smoothing scars, pores and lines. Numbing cream is applied for about 45–60 minutes beforehand.'],
+video:'Shows numbing, the laser treatment, and the day-by-day healing: redness, then bronzing and peeling, then fresh skin.',
+care:['Tell us if you are pregnant or breastfeeding.','Tell us if you have used isotretinoin in the last 6–12 months, or have keloid scars or vitiligo.','Tell us if you get cold sores; you may need tablets before treatment.','Darker skin may darken temporarily after CO2, so preparing the skin beforehand is important.'],
+before:['Use any priming cream for 2–4 weeks before, exactly as prescribed.','Strictly avoid sun and tanning for 2–4 weeks before.','Stop retinol, tretinoin and acids 5–7 days before.','Keep 5–7 days free of work or social events.','Come without makeup.'],
+after:['Days 1–2: redness, swelling and a sunburn-like feeling are normal. Cool packs help.','Days 3–7: the skin turns bronze, feels rough and peels. Do not pick or scrub.','Wash gently with cool water and a mild cleanser; apply the prescribed ointment or moisturiser often so the skin never feels dry.','No makeup for 5–7 days, until peeling has finished.','Sleep with your head raised for 2–3 nights.','No gym, sauna or swimming for 1 week.','Once healed, use sunscreen every day and avoid strong sun for 4–6 weeks.','Some darkening can appear in weeks 2–6. It is treatable — tell us at your review.'],
+follow:['Review at 5–7 days.','Next session usually in 4–6 weeks; most people need 3–5 sessions.'],
+urgent:['Yellow crusts, pus, oozing, blisters, increasing pain or fever — call us the same day.']},
+
+{id:'lhr',ic:'LHR',name:'Laser hair reduction',tag:'Face, underarms, arms, legs, bikini and body',facts:[['Time','15–60 min by area'],['Downtime','None'],['Sessions','6–8 for most areas'],['Gap','4–8 weeks']],
+about:['The laser targets the pigment in the hair root and weakens it, so hair grows back finer and sparser after each session. You feel a quick snap and warmth; the device has cooling to keep you comfortable.','Hair grows in cycles, so several sessions are needed. Hormonal conditions such as PCOS may need more sessions and occasional maintenance.'],
+video:'Shows how to shave before your visit, how the laser is passed over the skin, and what hair shedding looks like over the next weeks.',
+care:['Tell us if you are pregnant, have PCOS or thyroid problems, or take medicines that make you sun-sensitive.','Tell us about isotretinoin use, and any tattoo or mole in the treatment area.','We postpone treatment if the skin is tanned, sunburnt or infected.'],
+before:['Shave the area 12–24 hours before your visit.','Do NOT wax, thread, pluck, use epilators or hair removal creams for 4–6 weeks before — the laser needs the root to be there.','No bleaching for 2 weeks before. Avoid sun and tanning for 2 weeks before.','On the day, do not apply deodorant, cream, perfume or makeup on the area.'],
+after:['Redness and small bumps around hairs are normal for a few hours. A cool pack or aloe vera gel helps.','Avoid hot showers, sauna, gym and swimming for 24–48 hours.','Underarms: no deodorant for 24 hours.','Use sunscreen on exposed areas.','From 1–3 weeks, treated hairs fall out — this is normal shedding, not regrowth.','Between sessions, only shave. Do not wax, thread or pluck.'],
+follow:['Face: every 4–6 weeks. Body: every 6–8 weeks.','After the course, a maintenance session once or twice a year may be needed.'],
+urgent:['Blisters, crusting or burning that does not settle within a day — call us.']},
+
+{id:'hifu',ic:'Hi',name:'HIFU skin tightening',tag:'Lifts the jawline, double chin, cheeks and brows',facts:[['Time','45–90 min'],['Downtime','None'],['Results','Build over 2–3 months'],['Lasts','About 1 year']],
+about:['High-Intensity Focused Ultrasound heats the deeper supporting layer of the skin without any cuts. This triggers new collagen and a gradual lift and tightening. You may feel short deep warm or prickly pulses, especially over the jaw.'],
+video:'Shows the treatment lines being marked, how the handpiece is moved, and how the lift develops over the next weeks.',
+care:['Tell us if you are pregnant, or have a pacemaker or metal implants in the area.','Tell us about recent fillers or threads in the area; we may need to wait.','We do not treat skin with open wounds or active cystic acne.','Heavy sagging may need a surgical opinion for the best result.'],
+before:['Come with clean skin, no makeup.','If your doctor advised, take paracetamol one hour before.'],
+after:['Mild redness, swelling, tingling or tenderness on pressure is normal and can last a few days to 2 weeks.','You can return to work straight away.','Use gentle skincare and sunscreen.','Avoid sauna, steam and very hot showers for 48 hours.','Small patches of numbness are uncommon and settle on their own — tell us at your review.'],
+follow:['Review at 3 months, when the result is visible.','Repeat once a year to maintain.'],
+urgent:['Blisters, burns, or weakness of a facial muscle (such as an uneven smile) — call us.']},
+
+{id:'pigmentation',ic:'Pg',name:'Pigmentation & melasma',tag:'Melasma, dark spots, tanning and uneven tone',facts:[['Approach','Creams, peels, lasers'],['Visible change','8–12 weeks'],['Visits','Every 4–6 weeks'],['Key','Daily sunscreen']],
+about:['Pigmentation has many causes — sun, hormones, heat, inflammation and genes. Your plan usually combines prescription creams, sun protection, peels and, when suitable, lasers or tablets.','Melasma can be controlled very well but tends to return with sun or heat, so regular maintenance is part of the plan.'],
+video:'Explains why pigmentation happens, why sunscreen is the most important step, and how the treatments work together.',
+care:['Never use steroid or “fairness” creams bought without a prescription — they can damage the skin and make pigment worse.','Tell us if you are pregnant, planning pregnancy, breastfeeding or taking hormonal pills.','Tell us about any thyroid problem and all creams and supplements you use.'],
+before:['Stop any creams that were not prescribed by us.','Start using sunscreen every morning straight away.','We will take photos at your first visit to track progress.'],
+after:['Apply sunscreen SPF 30 or more every morning — a two-finger amount for the face and neck — and reapply every 3 hours outdoors.','Use an umbrella, cap or scarf in the sun; sunscreen alone is not enough.','Avoid heat where you can — kitchen heat, steam and saunas can darken melasma.','Use your creams exactly as prescribed — more is not better.','Do not scrub, bleach or use home remedies like lemon on the skin.','Expect slow, steady improvement over 8–12 weeks.'],
+follow:['Come back every 4–6 weeks so we can adjust your treatment.','Once controlled, we move you to a maintenance plan.'],
+urgent:['Burning, redness or peeling from a prescribed cream that does not settle — stop it and call us.']},
+
+{id:'jordi-shape',ic:'JS',name:'Jordi Shape (body & face contouring)',tag:'Non-surgical fat reduction, toning and tightening',facts:[['Time','30–60 min'],['Downtime','None'],['Results','After a few sessions'],['Course','6–8 sessions']],
+about:['A non-surgical contouring treatment for the face and body. It works on stubborn fat, muscle tone and skin tightness to refine shape. You lie comfortably while the device works; you may feel warmth, tingling or muscle tightening.','It is not a weight-loss treatment. It works best when you are near your ideal weight and have healthy eating and activity habits.'],
+video:'Shows how the treatment area is assessed and measured, how the device is applied, and what you will feel during the session.',
+care:['Tell us if you are pregnant or breastfeeding.','Tell us if you have a pacemaker, metal implants, a hernia, or recent surgery in the area.','Tell us about heart conditions, epilepsy, cancer treatment or skin disease in the area.'],
+before:['Drink plenty of water the day before and on the day.','Eat a light meal; avoid a heavy meal just before treatment.','Wear comfortable clothes and remove jewellery from the area.','We will take measurements and photos at your first visit.'],
+after:['Mild redness, warmth or muscle soreness for a few hours to a day is normal.','Drink 2–3 litres of water a day during your course.','Keep active — walking or exercise helps your results.','Eat balanced meals and limit sugar, fried food and alcohol.'],
+follow:['Sessions are usually once a week for 6–8 weeks.','We re-measure and review at the end of the course; maintenance sessions every 1–3 months help keep results.'],
+urgent:['Blisters, burns, or pain that does not settle — call us.']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const li=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+const grid=document.getElementById('grid'),home=document.getElementById('home'),proc=document.getElementById('proc');
+grid.innerHTML=P.map(p=>`<a class="tile" href="#${p.id}"><i>${esc(p.ic)}</i><div><b>${esc(p.name)}</b><span>${esc(p.tag)}</span></div></a>`).join('');
+const sec=(id,t,body,cls)=>`<section class="sec ${cls||''}" id="${id}-${t[0]}"><h2><em></em>${esc(t[1])}</h2>${body}</section>`;
+function render(p){
+  const s=[['about','About the treatment'],['video','Watch the video'],['care','Precautions'],['before','Before your treatment'],['after','After your treatment'],['follow','Follow-up'],['urgent','Call us if']];
+  const vid=p.vlink?`<a class="btn" href="${esc(p.vlink)}" target="_blank" rel="noopener">Play video</a>`:'<p class="soon">Video coming soon. Ask us at the clinic to show it to you.</p>';
+  proc.innerHTML=`<a class="back" href="#">← All treatments</a>
+  <h1>${esc(p.name)}</h1><p class="sub">${esc(p.tag)}</p>
+  <div class="facts">${p.facts.map(f=>`<span>${esc(f[0])}: <b>${esc(f[1])}</b></span>`).join('')}</div>
+  <nav class="chips scroll">${s.map(x=>`<a href="#${p.id}" data-go="${p.id}-${x[0]}">${x[1].replace('About the treatment','About').replace('Watch the video','Video').replace(' your treatment','')}</a>`).join('')}</nav>
+  ${sec(p.id,s[0],p.about.map(x=>'<p>'+esc(x)+'</p>').join(''))}
+  ${sec(p.id,s[1],`<div class="video"><div class="play"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M8 5l14 8-14 8z" fill="#f2d9a0"/></svg></div><div><p>${esc(p.video)}</p>${vid}</div></div>`)}
+  ${sec(p.id,s[2],li(p.care))}
+  ${sec(p.id,s[3],li(p.before))}
+  ${sec(p.id,s[4],li(p.after))}
+  ${sec(p.id,s[5],li(p.follow))}
+  ${sec(p.id,s[6],li(p.urgent),'urgent')}`;
+  proc.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth'})}));
+}
+function route(){
+  const id=location.hash.slice(1),p=P.find(x=>x.id===id);
+  if(p){render(p);home.style.display='none';proc.style.display='block';document.title=p.name+' · Care Guide'}
+  else{proc.style.display='none';home.style.display='block';document.title='Patient Care Guide'}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
