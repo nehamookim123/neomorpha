@@ -42,10 +42,41 @@ function applyFilter() {
 buttons.forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;buttons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));applyFilter()}));
 search.addEventListener("input",applyFilter);
 const service=document.getElementById("service"), doctor=document.getElementById("doctor"), date=document.getElementById("date"), time=document.getElementById("time");
+const CONSULTATION_MINUTES=30;
+const CONSULTATION_HOURS={
+  "Dr. Neha Mookim":[[9*60,10*60],[16*60,20*60]],
+  "Dr. Anubhav Jain":[[18*60,20*60]]
+};
+function formatTime(minutes) {
+  const h=Math.floor(minutes/60), m=minutes%60;
+  return (h%12||12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM");
+}
+function preferredSlots(selectedDoctor, selectedDate, now=Date.now()) {
+  if(!selectedDoctor||!selectedDate) return [];
+  const windows=selectedDoctor==="No preference"?Object.values(CONSULTATION_HOURS).flat():CONSULTATION_HOURS[selectedDoctor]||[];
+  const starts=new Set();
+  for(const [start,end] of windows) for(let minute=start;minute+CONSULTATION_MINUTES<=end;minute+=CONSULTATION_MINUTES) {
+    const iso=String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0");
+    if(new Date(selectedDate+"T"+iso+":00+05:30").getTime()>now) starts.add(minute);
+  }
+  return [...starts].sort((a,b)=>a-b);
+}
+function refreshSlots(){
+  const previous=time.value, slots=preferredSlots(doctor.value,date.value);
+  time.replaceChildren(new Option(!doctor.value||!date.value?"Select a doctor and date":slots.length?"Select a time":"No remaining slots; choose another date",""));
+  for(const minute of slots) {
+    const slot=formatTime(minute)+" – "+formatTime(minute+CONSULTATION_MINUTES);
+    time.add(new Option(slot,slot));
+  }
+  time.disabled=!slots.length;
+  if([...time.options].some(option=>option.value===previous))time.value=previous;
+  time.setCustomValidity("");
+}
 function setDoctor() {
   if(service.value==="Orthopaedics & sports medicine") doctor.value="Dr. Anubhav Jain";
   else if(service.value && service.value!=="General consultation") doctor.value="Dr. Neha Mookim";
   else if(service.value==="General consultation") doctor.value="No preference";
+  refreshSlots();
 }
 service.addEventListener("change",setDoctor);
 document.querySelectorAll("[data-book]").forEach(b=>b.addEventListener("click",()=>{service.value=b.dataset.book;setDoctor();location.hash="booking";}));
@@ -54,6 +85,7 @@ function indianDate(offset=0) {
   return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
 }
 date.min=indianDate();date.max=indianDate(90);
+doctor.addEventListener("change",refreshSlots);date.addEventListener("change",refreshSlots);refreshSlots();
 const bookingForm=document.getElementById("booking-form");
 bookingForm.addEventListener("submit",e=>{
   e.preventDefault();
@@ -61,6 +93,8 @@ bookingForm.addEventListener("submit",e=>{
   if(phoneDigits.length<10||phoneDigits.length>15){document.getElementById("patient-phone").setCustomValidity("Please enter a valid mobile number.");document.getElementById("patient-phone").reportValidity();return}
   if(name.length<2){document.getElementById("patient-name").setCustomValidity("Please enter your full name.");document.getElementById("patient-name").reportValidity();return}
   if(date.value<indianDate() || date.value>indianDate(90)){date.setCustomValidity("Choose a date within the next 90 days.");date.reportValidity();return}
+  const validTimes=preferredSlots(doctor.value,date.value).map(minute=>formatTime(minute)+" – "+formatTime(minute+CONSULTATION_MINUTES));
+  if(!validTimes.includes(time.value)){refreshSlots();const result=document.getElementById("form-result");result.hidden=false;result.textContent="Please choose an available preferred time on your selected date. Reception confirms the final appointment.";return}
   const formattedDate=new Intl.DateTimeFormat("en-IN",{dateStyle:"long",timeZone:"Asia/Kolkata"}).format(new Date(date.value+"T12:00:00+05:30"));
   const message=["Hello Clinique Neo Morpha, I would like to request a consultation.","Name: "+name,"Mobile: "+mobile,"Service: "+service.value,"Doctor: "+doctor.value,"Preferred date: "+formattedDate,"Preferred time: "+time.value,"Please confirm availability and appointment details. Thank you."].join("\n");
   const result=document.getElementById("form-result");result.hidden=false;result.textContent="WhatsApp will open with your request. Please send the message and wait for the clinic to confirm your appointment.";
