@@ -29,14 +29,20 @@ if ("IntersectionObserver" in window) {
   sections.forEach(s => observer.observe(s));
 }
 let filter="all";
-const buttons=[...document.querySelectorAll("[data-filter]")],cards=[...document.querySelectorAll(".service-card")], search=document.getElementById("service-search");
+const buttons=[...document.querySelectorAll("[data-filter]")],cards=[...document.querySelectorAll(".service-card, .procedure-card")], search=document.getElementById("service-search");
 function applyFilter() {
-  const term=search.value.trim().toLowerCase();
+  const term=search.value.trim().toLowerCase().replace(/[–—-]/g," ");
   let visible=0;
   cards.forEach(card=>{
-    const matches=(filter==="all" || card.dataset.category.split(" ").includes(filter)) && (card.textContent.toLowerCase()+" "+card.dataset.keywords).includes(term);
+    const matches=(filter==="all" || card.dataset.category.split(" ").includes(filter)) && (card.textContent.toLowerCase()+" "+card.dataset.keywords).replace(/[–—-]/g," ").includes(term);
     card.hidden=!matches; if(matches) visible++;
   });
+  const specific=document.getElementById("specific-treatments");
+  const groupList=Array.from(specific.querySelectorAll("[data-procedure-group]"));
+  groupList.forEach(group=>group.hidden=!group.querySelector(".procedure-card:not([hidden])"));
+  specific.hidden=groupList.every(group=>group.hidden);
+  const overview=document.getElementById("service-grid");
+  overview.hidden=!overview.querySelector(".service-card:not([hidden])");
   document.getElementById("empty-services").hidden=visible!==0;
 }
 buttons.forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;buttons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));applyFilter()}));
