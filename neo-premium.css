@@ -57,3 +57,17 @@ html{scroll-padding-top:150px}body{background:var(--ivory);color:var(--ink);font
 .fashion-home .nl-header:not(.is-scrolled):not(:has(.nl-nav.is-open,details[open])) .nl-nav-doctors{color:#fffaf1;text-shadow:0 1px 4px #241820}
 @media(min-width:851px) and (max-width:1050px){.nl-nav .nl-nav-doctors,.fashion-home .nl-nav .nl-nav-doctors{font-size:.76rem;white-space:normal;flex-shrink:1}}
 @media(max-width:850px){.nl-nav .nl-nav-doctors,.fashion-home .nl-nav .nl-nav-doctors{font-size:.95rem;display:flex;padding:14px 6px;border-bottom:1px solid #eaded6;color:var(--wine);white-space:normal}}
+
+/* Quiet media presentation: retain descriptive text for assistive technology,
+   but remove repetitive captions from the visual layout. The homepage film's
+   interactive controls and clinical guide notices remain visible. */
+main figure figcaption:not(#clinic-film-caption), main .nl-img-note, main video + .nl-microcopy, main .star-video-embed + .nl-microcopy, main .ed-disclaimer{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;
+  white-space:nowrap!important;border:0!important;display:block!important;
+  pointer-events:none!important;
+}
+.nl-footer .media-information{margin:12px 0;color:#dec9c1;font-size:.78rem;line-height:1.5}
+.nl-footer .media-information summary{width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.nl-footer .media-information p{max-width:720px;margin:6px 0 0}

@@ -72,3 +72,20 @@ const stage=document.querySelector(".star-stage");if(stage){const slides=[...sta
 /* Put the doctors directory before Facial Aesthetics in the shared main navigation. */
 document.querySelectorAll(".nl-secondary a[href='/doctors/'],.nl-mobile-secondary a[href='/doctors/']").forEach(link=>link.remove());
 document.querySelectorAll(".nl-nav > .nl-wrap").forEach(group=>{let link=group.querySelector(".nl-nav-doctors");if(!link){link=document.createElement("a");link.className="nl-nav-doctors";link.href="/doctors/";link.textContent="Know Your Doctors";}group.prepend(link);if(location.pathname.startsWith("/doctors/"))link.setAttribute("aria-current","page")});
+
+/* Keep a single, discreet media disclosure instead of repeating visible
+   captions under every photograph and explainer. Preserve the original
+   semantic captions and functional links for screen readers. */
+(()=>{
+ const captions=[...document.querySelectorAll("main figure figcaption:not(#clinic-film-caption), main .nl-img-note, main video + .nl-microcopy, main .star-video-embed + .nl-microcopy, main .ed-disclaimer")];
+ const text=captions.map(node=>node.textContent.trim()).join(" ");
+ const hasIllustrations=/illustrat|editorial|not a patient|not patient footage/i.test(text);
+ const hasManufacturer=/catalogue|manufacturer/i.test(text);
+ const footer=document.querySelector(".nl-footer > .nl-wrap");
+ if(!footer||(!hasIllustrations&&!hasManufacturer)||footer.querySelector(".media-information"))return;
+ const details=document.createElement("details");details.className="media-information";
+ const summary=document.createElement("summary");summary.textContent="Media information";
+ const note=document.createElement("p");
+ note.textContent=[hasIllustrations?"Editorial images and animations are illustrative, not clinic patient results.":"",hasManufacturer?"Some equipment images and videos are manufacturer reference material.":""].filter(Boolean).join(" ");
+ details.append(summary,note);footer.append(details);
+})()
