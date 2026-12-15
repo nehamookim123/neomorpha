@@ -71,3 +71,21 @@ main figure figcaption:not(#clinic-film-caption), main .nl-img-note, main video 
 .nl-footer .media-information{margin:12px 0;color:#dec9c1;font-size:.78rem;line-height:1.5}
 .nl-footer .media-information summary{width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .nl-footer .media-information p{max-width:720px;margin:6px 0 0}
+
+/* Procedure-specific source videos, loaded only on interaction. */
+.nl-authentic-video{margin:1.25rem 0 1.5rem;min-width:0}
+.nl-authentic-video-head{margin:0 0 .75rem}
+.nl-authentic-video-head h3{font-size:1.13rem;line-height:1.42;margin:0 0 .28rem}
+.nl-video-source{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .7rem;font-size:.78rem;line-height:1.5;color:#694854}
+.nl-video-source a{color:#6b3449;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.nl-authentic-player{position:relative;aspect-ratio:16/9;overflow:hidden;background:#37222c;border-radius:4px;isolation:isolate;min-width:0}
+.nl-video-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;position:absolute;inset:0;color:#fff!important;background:linear-gradient(135deg,#35232c,#5d3949);text-decoration:none!important}
+.nl-video-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.86)}
+.nl-play-icon{position:relative;z-index:1;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.88);background:rgba(40,22,32,.65);box-shadow:0 3px 22px rgba(0,0,0,.28);display:grid;place-items:center;transition:transform .2s,background .2s}
+.nl-play-icon:before{content:"";width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid white;margin-left:4px}
+.nl-video-preview:hover .nl-play-icon,.nl-video-preview:focus-visible .nl-play-icon{transform:scale(1.08);background:#6e354a}
+.nl-video-preview:focus-visible{outline:3px solid #e1b673;outline-offset:-4px}
+.nl-video-play-label{position:relative;z-index:1;font-size:.85rem;letter-spacing:.025em}
+.nl-authentic-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#231c20}
+@media(max-width:560px){.nl-play-icon{width:54px;height:54px}.nl-authentic-video-head h3{font-size:1rem}.nl-video-source{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){.nl-play-icon{transition:none}}

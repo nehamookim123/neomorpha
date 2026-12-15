@@ -89,3 +89,16 @@ document.querySelectorAll(".nl-nav > .nl-wrap").forEach(group=>{let link=group.q
  note.textContent=[hasIllustrations?"Editorial images and animations are illustrative, not clinic patient results.":"",hasManufacturer?"Some equipment images and videos are manufacturer reference material.":""].filter(Boolean).join(" ");
  details.append(summary,note);footer.append(details);
 })()
+
+;document.addEventListener("click",function(event){
+ const link=event.target.closest("a[data-nl-video][data-nl-provider]");
+ if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+ const id=link.dataset.nlVideo,provider=link.dataset.nlProvider;
+ const player=link.closest(".nl-authentic-player");if(!player)return;
+ let src;if(provider==="youtube"&&/^[A-Za-z0-9_-]{11}$/.test(id))src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0";
+ else if(provider==="vimeo"&&/^\d+$/.test(id))src="https://player.vimeo.com/video/"+id+"?autoplay=1&dnt=1";
+ else return;
+ const frame=document.createElement("iframe");frame.src=src;
+ frame.title=link.getAttribute("aria-label").replace(/^Play /,"");frame.allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("tabindex","0");
+ event.preventDefault();player.replaceChildren(frame);frame.focus();
+});
