@@ -50,8 +50,7 @@ search.addEventListener("input",applyFilter);
 const service=document.getElementById("service"), doctor=document.getElementById("doctor"), date=document.getElementById("date"), time=document.getElementById("time");
 const CONSULTATION_MINUTES=30;
 const CONSULTATION_HOURS={
-  "Dr. Neha Mookim":[[9*60,10*60],[16*60,20*60]],
-  "Dr. Anubhav Jain":[[18*60,20*60]]
+  "Dr. Neha Mookim":[[9*60,10*60],[16*60,20*60]]
 };
 function formatTime(minutes) {
   const h=Math.floor(minutes/60), m=minutes%60;
@@ -79,9 +78,7 @@ function refreshSlots(){
   time.setCustomValidity("");
 }
 function setDoctor() {
-  if(service.value==="Orthopaedics & sports medicine") doctor.value="Dr. Anubhav Jain";
-  else if(service.value && service.value!=="General consultation") doctor.value="Dr. Neha Mookim";
-  else if(service.value==="General consultation") doctor.value="No preference";
+  if(service.value) doctor.value="Dr. Neha Mookim";
   refreshSlots();
 }
 service.addEventListener("change",setDoctor);
