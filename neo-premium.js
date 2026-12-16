@@ -21,12 +21,18 @@ function source(){
 let currentSource=source();
 function consented(){return get("localStorage",key)==="allow"&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=="1"}
 async function send(payload){
- const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),mode:"cors",credentials:"omit",keepalive:true,referrerPolicy:"no-referrer"});
- if(!r.ok)throw new Error("Request not saved");
- const j=await r.json();if(j.ok!==true)throw new Error("Request not saved");
- return j;
+ const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),mode:"cors",credentials:"omit",keepalive:true,referrerPolicy:"no-referrer",signal:controller.signal});
+  if(!r.ok)throw new Error("Request not saved");
+  const j=await r.json();if(j.ok!==true)throw new Error("Request not saved");
+  return j;
+ }finally{clearTimeout(timeout)}
 }
-function submitLead(payload){return send({...payload,type:"lead",requestId:crypto.randomUUID(),source:currentSource})}
+async function submitLead(payload){
+ const record={...payload,type:"lead",requestId:payload.requestId||crypto.randomUUID(),source:currentSource};
+ try{return await send(record)}catch{await new Promise(resolve=>setTimeout(resolve,600));return send(record)}
+}
 window.NeoMorphaCRM={submitLead};
 let viewed=false,started=false;
 function traffic(event){if(!consented())return;send({type:"traffic",analyticsConsent:true,source:currentSource,event}).catch(()=>{})}
@@ -108,8 +114,11 @@ function indianDate(offset=0) {
 date.min=indianDate();date.max=indianDate(90);
 doctor.addEventListener("change",refreshSlots);date.addEventListener("change",refreshSlots);refreshSlots();
 const bookingForm=document.getElementById("booking-form");
-bookingForm.addEventListener("submit",e=>{
+let bookingRequestId="", bookingFingerprint="", bookingSaved=false, bookingSending=false;
+bookingForm.addEventListener("input",()=>{if(bookingSending)return;bookingSaved=false;const button=bookingForm.querySelector("button[type=submit]");button.disabled=false;button.textContent="Submit appointment request";const result=document.getElementById("form-result");result.hidden=true;result.replaceChildren()});
+bookingForm.addEventListener("submit",async e=>{
   e.preventDefault();
+  if(bookingSending||bookingSaved)return;
   const data=new FormData(bookingForm), mobile=String(data.get("patient-phone")).trim(), name=String(data.get("name")).trim(), phoneDigits=mobile.replace(/\D/g,"");
   if(phoneDigits.length<10||phoneDigits.length>15){document.getElementById("patient-phone").setCustomValidity("Please enter a valid mobile number.");document.getElementById("patient-phone").reportValidity();return}
   if(name.length<2){document.getElementById("patient-name").setCustomValidity("Please enter your full name.");document.getElementById("patient-name").reportValidity();return}
@@ -118,10 +127,31 @@ bookingForm.addEventListener("submit",e=>{
   if(!validTimes.includes(time.value)){refreshSlots();const result=document.getElementById("form-result");result.hidden=false;result.textContent="Please choose an available preferred time on your selected date. Reception confirms the final appointment.";return}
   const formattedDate=new Intl.DateTimeFormat("en-IN",{dateStyle:"long",timeZone:"Asia/Kolkata"}).format(new Date(date.value+"T12:00:00+05:30"));
   const message=["Hello Clinique Neo Morpha, I would like to request a consultation.","Name: "+name,"Mobile: "+mobile,"Service: "+service.value,"Doctor: "+doctor.value,"Preferred date: "+formattedDate,"Preferred time: "+time.value,"Please confirm availability and appointment details. Thank you."].join("\n");
-  const result=document.getElementById("form-result");result.hidden=false;result.textContent="WhatsApp will open with your request. Please send the message and wait for the clinic to confirm your appointment.";
-  window.open("https://wa.me/"+CLINIC_PHONE+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
-  if(bookingForm.querySelector('input[name="consent"][data-crm-consent]')?.checked===true){
-    window.NeoMorphaCRM.submitLead({kind:"Appointment",name,phone:mobile,service:service.value,doctor:doctor.value,date:date.value,time:time.value.split(/\s+[–-]\s+/)[0],consent:true,website:String(data.get("website")||"")}).then(()=>{result.textContent="Your request has been saved. Please send the WhatsApp message and wait for reception to confirm your appointment."}).catch(()=>{result.textContent="The website could not save your request. Please send the WhatsApp draft; reception can record your request."});
+  const result=document.getElementById("form-result"),submitButton=bookingForm.querySelector("button[type=submit]");
+  const whatsApp="https://wa.me/"+CLINIC_PHONE+"?text="+encodeURIComponent(message);
+  result.hidden=false;
+  const showWhatsApp=(notice,label)=>{
+    result.replaceChildren(document.createTextNode(notice+" "));
+    const link=document.createElement("a");link.href=whatsApp;link.target="_blank";link.rel="noopener noreferrer";link.textContent=label;link.className="button";link.style.cssText="display:inline-flex;margin:12px 0 0";result.appendChild(document.createElement("br"));result.appendChild(link);
+  };
+  if(bookingForm.querySelector('input[name="consent"][data-crm-consent]')?.checked!==true){
+    showWhatsApp("Your browser has an older booking form. Please refresh this page to submit your request to our clinic; alternatively you can contact reception directly.","Contact reception on WhatsApp");
+    return;
+  }
+  const payload={kind:"Appointment",name,phone:mobile,service:service.value,doctor:doctor.value,date:date.value,time:time.value.split(/\s+[–-]\s+/)[0],consent:true,website:String(data.get("website")||"")};
+  const fingerprint=JSON.stringify(payload);
+  if(fingerprint!==bookingFingerprint){bookingFingerprint=fingerprint;bookingRequestId=crypto.randomUUID()}
+  bookingSending=true;submitButton.disabled=true;submitButton.textContent="Saving request…";result.textContent="Saving your request. Please wait before opening WhatsApp.";
+  const controls=[...bookingForm.querySelectorAll("input, select")].filter(el=>!el.disabled);controls.forEach(el=>el.disabled=true);
+  try{
+    await window.NeoMorphaCRM.submitLead({...payload,requestId:bookingRequestId});
+    bookingSaved=true;submitButton.textContent="Request saved";
+    showWhatsApp("Your appointment request has been saved successfully. Reception will confirm your appointment. You may also send your request to reception on WhatsApp.","Open WhatsApp");
+  }catch{
+    submitButton.textContent="Retry appointment request";
+    showWhatsApp("We could not verify that your request was saved. Please retry before leaving this page, or contact reception directly.","Contact reception on WhatsApp");
+  }finally{
+    controls.forEach(el=>el.disabled=false);bookingSending=false;submitButton.disabled=bookingSaved;
   }
 });
 ["patient-phone","patient-name","date"].forEach(id=>document.getElementById(id).addEventListener("input",e=>e.target.setCustomValidity("")));
