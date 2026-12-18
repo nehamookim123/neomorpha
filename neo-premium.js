@@ -20,6 +20,15 @@ function source(){
 }
 let currentSource=source();
 function consented(){return get("localStorage",key)==="allow"&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=="1"}
+/* Google Ads conversion measurement with Consent Mode v2: storage stays denied until the visitor allows it. */
+const ADS_ID="AW-17531020447",CONV={"appointment":"AW-17531020447/IpP7CKjWss8dEJ_JuKdB","whatsapp":"AW-17531020447/rWgHCP-mus8dEJ_JuKdB","call":"AW-17531020447/Yn1TCNyqus8dEJ_JuKdB"};
+window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments)}window.gtag=window.gtag||gtag;
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
+function adsConsent(on){const v=on?"granted":"denied";gtag("consent","update",{ad_storage:v,ad_user_data:v,ad_personalization:"denied",analytics_storage:v})}
+if(consented())adsConsent(true);
+(()=>{const sc=document.createElement("script");sc.async=true;sc.src="https://www.googletagmanager.com/gtag/js?id="+ADS_ID;document.head.appendChild(sc);gtag("js",new Date());gtag("config",ADS_ID)})();
+function conversion(kind){try{gtag("event","conversion",{send_to:CONV[kind]})}catch{}}
+window.NeoMorphaConversion=conversion;
 async function send(payload){
  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
  try{
@@ -31,7 +40,8 @@ async function send(payload){
 }
 async function submitLead(payload){
  const record={...payload,type:"lead",requestId:payload.requestId||crypto.randomUUID(),source:currentSource};
- try{return await send(record)}catch{await new Promise(resolve=>setTimeout(resolve,600));return send(record)}
+ let r;try{r=await send(record)}catch{await new Promise(resolve=>setTimeout(resolve,600));r=await send(record)}
+ conversion("appointment");return r;
 }
 window.NeoMorphaCRM={submitLead};
 let viewed=false,started=false;
@@ -47,15 +57,15 @@ document.head.appendChild(css);
 function openChoices(){
  if(document.getElementById("neo-analytics-choice"))return;
  const panel=document.createElement("aside");panel.id="neo-analytics-choice";panel.setAttribute("aria-label","Anonymous analytics preferences");panel.setAttribute("role","region");
- panel.innerHTML='<p>Allow anonymous visit counts to help us improve our website? No patient details or individual browsing history are collected.</p><div class="neo-analytic-actions"><button type="button" data-allow>Allow analytics</button><button type="button" data-decline>No thanks</button></div>';
- panel.querySelector("[data-allow]").addEventListener("click",()=>{set("localStorage",key,"allow");record();panel.remove()});
- panel.querySelector("[data-decline]").addEventListener("click",()=>{set("localStorage",key,"decline");remove("sessionStorage",sessionKey);remove("sessionStorage",sourceKey);panel.remove()});
+ panel.innerHTML='<p>Allow cookies for visit counts and to measure which of our Google ads bring enquiries? No patient details or medical information are shared.</p><div class="neo-analytic-actions"><button type="button" data-allow>Allow</button><button type="button" data-decline>No thanks</button></div>';
+ panel.querySelector("[data-allow]").addEventListener("click",()=>{set("localStorage",key,"allow");adsConsent(true);record();panel.remove()});
+ panel.querySelector("[data-decline]").addEventListener("click",()=>{set("localStorage",key,"decline");adsConsent(false);remove("sessionStorage",sessionKey);remove("sessionStorage",sourceKey);panel.remove()});
  document.body.appendChild(panel);
 }
 const footer=document.querySelector("footer");
 if(footer){const b=document.createElement("button");b.id="neo-analytics-preferences";b.type="button";b.textContent="Analytics preferences";b.addEventListener("click",openChoices);const row=document.createElement("div");row.style.cssText="text-align:center;padding:6px 12px 14px;font-size:12px";row.appendChild(b);footer.appendChild(row)}
 if(consented())record();else if(!get("localStorage",key)&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=="1")openChoices();
-document.addEventListener("click",e=>{const a=e.target instanceof Element?e.target.closest("a[href]"):null;if(a&&(/^(tel:|https:\/\/(?:wa\.me|api\.whatsapp\.com)\/)/i.test(a.href)))traffic("contact_click")});
+document.addEventListener("click",e=>{const a=e.target instanceof Element?e.target.closest("a[href]"):null;if(a&&(/^(tel:|https:\/\/(?:wa\.me|api\.whatsapp\.com)\/)/i.test(a.href))){traffic("contact_click");conversion(/^tel:/i.test(a.href)?"call":"whatsapp")}});
 const callback=document.getElementById("neo-callback-form");
 if(callback)callback.addEventListener("submit",async e=>{
  e.preventDefault();
