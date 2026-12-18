@@ -27,7 +27,12 @@ gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personali
 function adsConsent(on){const v=on?"granted":"denied";gtag("consent","update",{ad_storage:v,ad_user_data:v,ad_personalization:"denied",analytics_storage:v})}
 if(consented())adsConsent(true);
 (()=>{const sc=document.createElement("script");sc.async=true;sc.src="https://www.googletagmanager.com/gtag/js?id="+ADS_ID;document.head.appendChild(sc);gtag("js",new Date());gtag("config",ADS_ID)})();
-function conversion(kind){try{gtag("event","conversion",{send_to:CONV[kind]})}catch{}}
+/* Meta Pixel: loads with consent revoked; cookies and events only after the visitor allows. No personal or medical details are sent. */
+const META_PIXEL="1449614477378872";
+(()=>{if(window.fbq)return;const n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!window._fbq)window._fbq=n;n.push=n;n.loaded=true;n.version="2.0";n.queue=[];const sc=document.createElement("script");sc.async=true;sc.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(sc)})();
+fbq("consent",consented()?"grant":"revoke");fbq("init",META_PIXEL);fbq("track","PageView");
+function metaConsent(on){try{fbq("consent",on?"grant":"revoke");if(on)fbq("track","PageView")}catch{}}
+function conversion(kind){try{gtag("event","conversion",{send_to:CONV[kind]})}catch{}try{fbq("track",kind==="appointment"?"Lead":"Contact")}catch{}}
 window.NeoMorphaConversion=conversion;
 async function send(payload){
  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
@@ -57,9 +62,9 @@ document.head.appendChild(css);
 function openChoices(){
  if(document.getElementById("neo-analytics-choice"))return;
  const panel=document.createElement("aside");panel.id="neo-analytics-choice";panel.setAttribute("aria-label","Anonymous analytics preferences");panel.setAttribute("role","region");
- panel.innerHTML='<p>Allow cookies for visit counts and to measure which of our Google ads bring enquiries? No patient details or medical information are shared.</p><div class="neo-analytic-actions"><button type="button" data-allow>Allow</button><button type="button" data-decline>No thanks</button></div>';
- panel.querySelector("[data-allow]").addEventListener("click",()=>{set("localStorage",key,"allow");adsConsent(true);record();panel.remove()});
- panel.querySelector("[data-decline]").addEventListener("click",()=>{set("localStorage",key,"decline");adsConsent(false);remove("sessionStorage",sessionKey);remove("sessionStorage",sourceKey);panel.remove()});
+ panel.innerHTML='<p>Allow cookies for visit counts and to measure which of our Google, Facebook and Instagram ads bring enquiries? No patient details or medical information are shared.</p><div class="neo-analytic-actions"><button type="button" data-allow>Allow</button><button type="button" data-decline>No thanks</button></div>';
+ panel.querySelector("[data-allow]").addEventListener("click",()=>{set("localStorage",key,"allow");adsConsent(true);metaConsent(true);record();panel.remove()});
+ panel.querySelector("[data-decline]").addEventListener("click",()=>{set("localStorage",key,"decline");adsConsent(false);metaConsent(false);remove("sessionStorage",sessionKey);remove("sessionStorage",sourceKey);panel.remove()});
  document.body.appendChild(panel);
 }
 const footer=document.querySelector("footer");
