@@ -205,3 +205,97 @@ body.nm-plan-open{overflow:hidden}
 @media print{.nm-plan-dialog,.nm-plan-notice,.nm-add-treatment,.nm-plan-entry{display:none!important}}
 
 .nm-directory-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #e7ded6;background:#fffdf9;padding:8px 12px}.nm-directory-entry>a[data-search-item]{border:0!important;background:none!important;padding:8px 0!important;min-width:0}.nm-directory-entry[hidden]{display:none!important}.nm-directory-entry .nm-add{min-width:42px;min-height:42px}
+
+
+/* Interactive clinic estimates — independent of medical suitability or booking. */
+.nm-estimator.nm-plan-dialog{width:min(960px,100%);padding:clamp(18px,2.1vw,30px);overflow:hidden;background:#fffdf9}
+.nm-estimator .nm-plan-head{padding-bottom:12px;flex:none}
+.nm-estimator .nm-plan-head h2{font-size:clamp(2rem,3.2vw,2.9rem);line-height:1.04}
+.nm-estimate-kicker{font-size:.71rem;text-transform:uppercase;letter-spacing:.17em;color:#8b6443;margin:0 0 5px;font-weight:600}
+.nm-estimator .nm-plan-intro{margin:10px 0 14px;line-height:1.35;font-size:.91rem;flex:none}
+.nm-estimate-tabs{display:none;flex:none}
+.nm-estimate-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:25px;flex:1;min-height:0;overflow:hidden;margin-bottom:10px}
+.nm-price-picker,.nm-estimate-cart{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.nm-estimate-cart{border-left:1px solid #e5d8cc;padding-left:25px}
+.nm-estimate-pane-title{font:500 1.85rem/1.1 var(--serif);color:#542b3a;margin:0 0 10px}
+.nm-price-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:none}
+.nm-price-search,.nm-price-category{min-width:0;width:100%;min-height:43px;padding:9px 11px;border:1px solid #d7c5b9;background:#fffdf9;font:400 .95rem var(--sans);color:#31262b;border-radius:0}
+.nm-price-category{font-size:.88rem;padding-right:24px}
+.nm-price-results{font-size:.77rem;color:#77685e;padding:2px 0}
+.nm-price-reset{justify-self:start;min-height:35px;color:#64253c;border:0;border-bottom:1px solid #64253c;background:none;font-weight:600;font-size:.81rem;cursor:pointer;padding:4px 0}
+.nm-price-list,.nm-estimator .nm-plan-list{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#c7b3a4 transparent}
+.nm-price-group-label{margin:0;padding:13px 2px 5px;color:#8b6443;text-transform:uppercase;font:600 .72rem/1.3 var(--sans);letter-spacing:.11em;position:sticky;top:0;z-index:1;background:#fffdf9}
+.nm-price-option{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #eaddd4;padding:11px 2px}
+.nm-rate-name{display:block;font-weight:500;font-size:.96rem;line-height:1.3;color:#382a2f}
+.nm-rate-amount{display:block;font-weight:500;font-size:.87rem;color:#64253c;margin-top:4px;font-variant-numeric:tabular-nums}
+.nm-price-option .nm-add{min-width:40px;min-height:40px}
+.nm-estimate-cart .nm-cart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+.nm-estimate-cart .nm-cart-head .nm-estimate-pane-title{margin:0}
+.nm-estimate-cart .nm-plan-clear{min-height:40px;white-space:nowrap}
+.nm-estimate-cart .nm-plan-empty{font-size:.96rem;line-height:1.5;padding:30px 0}
+.nm-estimator .nm-estimate-item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;padding:12px 0}
+.nm-estimate-item-copy .nm-plan-item-name{font-size:1.01rem}
+.nm-estimate-item-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nm-qty{display:inline-flex;align-items:center;border:1px solid #d9c7bb;flex:none}
+.nm-qty-btn{border:0;background:transparent;color:#64253c;min-height:37px;min-width:36px;padding:0 8px;font-size:1.18rem;cursor:pointer}
+.nm-qty-btn:disabled{opacity:.4;cursor:default}
+.nm-qty-btn:hover:not(:disabled){background:#f0e2d3}
+.nm-qty-value{min-width:28px;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+.nm-line-total{color:#64253c;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.nm-line-quote{font-size:.85rem;color:#735d51}
+.nm-estimate-item-controls .nm-plan-remove{min-height:38px}
+.nm-estimator .nm-estimate-summary{display:flex;flex-direction:column;gap:9px;margin:0;padding-top:13px;border-top:1px solid #d8c6b9;flex:none}
+.nm-estimate-total-block{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nm-total-label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#76625a;font-weight:600}
+.nm-estimate-total{display:block;font-family:var(--serif);font-size:clamp(1.8rem,3.2vw,2.65rem);font-weight:600;line-height:1.15;color:#64253c;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.nm-estimate-detail{font-size:.78rem;color:#756459;margin:4px 0 0;line-height:1.3}
+.nm-estimate-checkout{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nm-estimate-checkout a{min-height:45px}
+.nm-estimator .nm-continue-explore,.nm-estimator .nm-view-estimate{display:none}
+.nm-estimator .nm-plan-note{font-size:.74rem;line-height:1.4;margin:1px 0 0;max-width:800px}
+.nm-treatment-row .nm-treatment-copy{min-width:0;padding:8px 0}
+.nl-menu .nm-treatment-copy .nm-treatment-link{display:block;padding:0}
+.nm-treatment-price{display:block;font-size:.8rem;line-height:1.3;margin-top:4px;color:#885239;font-weight:500}
+.nm-add.nm-choose{font-size:.77rem;padding:7px 10px;min-height:36px}
+.nm-add-treatment.nm-choose{font-size:.88rem}
+.nm-mega-footer .nm-menu-estimate{color:#64253c;font-weight:600;margin-left:auto;white-space:nowrap}
+.nm-rate-group td .nm-rate-cell{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.nm-rate-group td .nm-add{min-width:34px;min-height:34px;font-size:1.1rem;flex-shrink:0}
+.nm-price-cta{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nm-price-cta .nm-price-cta-caption{font-size:.88rem;color:#74645d}
+.nm-price-cta .button{white-space:normal}
+@media(max-width:650px){
+ .nm-estimator.nm-plan-dialog{padding:16px 14px max(13px,env(safe-area-inset-bottom));width:100%;height:100dvh;max-height:none}
+ .nm-estimator .nm-plan-head{padding-bottom:9px}
+ .nm-estimator .nm-plan-head h2{font-size:2rem}
+ .nm-estimator .nm-plan-intro{font-size:.83rem;margin:8px 0 9px}
+ .nm-estimate-kicker{font-size:.67rem}
+ .nm-estimate-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cdb6aa;margin-bottom:12px}
+ .nm-estimate-tab{min-height:43px;border:0;background:#fffdf9;color:#64253c;font-weight:500;font-size:.89rem}
+ .nm-estimate-tab+.nm-estimate-tab{border-left:1px solid #cdb6aa}
+ .nm-estimate-tab[aria-pressed="true"]{background:#64253c;color:#fffdf9}
+ .nm-estimate-layout{display:block;min-height:0;flex:1;overflow:hidden;margin-bottom:8px}
+ .nm-price-picker,.nm-estimate-cart{height:100%}
+ .nm-estimate-cart{border:0;padding:0}
+ .nm-estimator[data-mode="prices"] .nm-estimate-cart,.nm-estimator[data-mode="plan"] .nm-price-picker{display:none}
+ .nm-estimate-pane-title{font-size:1.55rem;margin-bottom:8px}
+ .nm-price-filters{gap:5px}
+ .nm-price-search,.nm-price-category{min-height:41px;font-size:.9rem}
+ .nm-price-results{padding:0}
+ .nm-price-option{padding:10px 2px}
+ .nm-estimator .nm-estimate-summary{gap:7px;padding-top:9px}
+ .nm-estimate-total-block{gap:8px;align-items:center}
+ .nm-estimate-total{font-size:1.95rem}
+ .nm-estimate-detail{font-size:.72rem}
+ .nm-estimator[data-mode="prices"] .nm-estimate-checkout{display:none}
+ .nm-estimator[data-mode="prices"] .nm-view-estimate{display:grid;min-height:43px;font-size:.85rem;white-space:nowrap;padding:11px}
+ .nm-estimator .nm-plan-note{font-size:.69rem;line-height:1.3}
+ .nm-estimate-checkout{grid-template-columns:1fr;gap:6px}
+ .nm-estimate-checkout a{min-height:42px;padding:8px;font-size:.88rem}
+ .nm-estimate-item-controls .nm-plan-remove{min-height:42px}
+ .nm-mega-footer .nm-menu-estimate{font-size:.76rem}
+ .nm-mega-footer{flex-wrap:wrap}
+ .nm-rate-group td .nm-rate-cell{gap:5px}
+ .nm-rate-group td .nm-add{min-height:39px;min-width:39px}
+}
+@media(max-height:680px) and (max-width:650px){.nm-estimator .nm-plan-note{font-size:.66rem}.nm-estimator .nm-plan-head h2{font-size:1.7rem}.nm-estimator .nm-plan-intro{margin:5px 0;font-size:.78rem}.nm-estimator .nm-estimate-summary{gap:4px}.nm-estimate-checkout a{min-height:38px}.nm-estimate-total{font-size:1.6rem}}

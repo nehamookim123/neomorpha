@@ -30,21 +30,22 @@ body.neo-contact-ready #neo-analytics-choice{bottom:calc(98px + env(safe-area-in
   document.head.appendChild(css);
   const bar=document.createElement("nav");
   bar.id="neo-contact-bar";
-  bar.setAttribute("aria-label","Contact Clinique Neo Morpha and leave a review");
+  bar.setAttribute("aria-label","Clinique Neo Morpha: review, WhatsApp and treatment prices");
   const icons={
     review:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.35l-5.63 2.98 1.08-6.28L2.9 9.6l6.3-.9L12 3Z"/></svg>',
     chat:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.4a8.6 8.6 0 0 1-12.8 7.5l-4.3 1.2 1.2-4.3a8.65 8.65 0 1 1 15.9-4.4Z"/><path d="M9.1 8.1c.3-.2.65 0 .8.3l1 2c.13.25.05.52-.15.72l-.55.55c.7 1.3 1.67 2.25 3 2.95l.55-.55c.2-.2.48-.27.72-.15l2 1c.3.15.48.5.3.8-.35.65-1.05 1.05-1.8.95-3.75-.48-6.65-3.38-7.12-7.12-.1-.75.3-1.45.95-1.8Z"/></svg>',
-    call:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.25 3.5H4.7C3.77 3.5 3 4.27 3 5.2 3 13.93 10.07 21 18.8 21c.93 0 1.7-.77 1.7-1.7v-2.55l-4.5-1.85-1.7 1.7a13.6 13.6 0 0 1-6.9-6.9l1.7-1.7L7.25 3.5Z"/></svg>'
+    prices:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2"/></svg>'
   };
   const phone="918292682859";
   const options=[
     {key:"review",label:"Write a review",href:"https://search.google.com/local/writereview?placeid=ChIJ0zt6RwDh9DkRTzczdYNcD7s",aria:"Write a Google review for Clinique Neo Morpha (opens in a new tab)",external:true},
     {key:"chat",label:"Chat with us",href:"https://wa.me/"+phone+"?text="+encodeURIComponent("Hello Clinique Neo Morpha, I would like to enquire about a consultation."),aria:"Chat with Clinique Neo Morpha on WhatsApp (opens in a new tab)",external:true},
-    {key:"call",label:"Call us",href:"tel:+"+phone,aria:"Call Clinique Neo Morpha at +91 82926 82859",external:false}
+    {key:"prices",label:"Price List",href:"/treatments-directory/#treatment-pricing",aria:"Open treatment price list and estimate calculator",external:false}
   ];
   options.forEach(o=>{
     const a=document.createElement("a");a.className="neo-contact-"+o.key;a.href=o.href;a.setAttribute("aria-label",o.aria);
     if(o.external){a.target="_blank";a.rel="noopener noreferrer"}
+    if(o.key==="prices")a.addEventListener("click",e=>{if(window.NeoTreatmentPlan?.openPriceList){e.preventDefault();window.NeoTreatmentPlan.openPriceList()}});
     a.innerHTML=icons[o.key]+"<span>"+o.label+"</span>";bar.appendChild(a);
   });
   document.body.appendChild(bar);

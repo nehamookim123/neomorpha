@@ -1,5 +1,5 @@
 /* Load the same contact bar on every premium patient-facing page. */
-(()=>{if(document.getElementById("neo-contact-bar-loader"))return;const script=document.createElement("script");script.id="neo-contact-bar-loader";script.src="/neo-contact-bar.js?v=20261227";script.async=true;document.head.appendChild(script)})();
+(()=>{if(document.getElementById("neo-contact-bar-loader"))return;const script=document.createElement("script");script.id="neo-contact-bar-loader";script.src="/neo-contact-bar.js?v=price-estimator-20261227";script.async=true;document.head.appendChild(script)})();
 /* Clinic Desk: consent-based, minimal anonymous analytics and enquiry recording. */
 (()=>{
 "use strict";
@@ -158,7 +158,90 @@ for(const [href,label] of directoryCatalog){const id=idFor(href);if(!catalog.has
 const current=pathKey(location.pathname);
 const detailPage=canAdd(current)&&document.querySelector("main h1");
 if(detailPage&&!catalog.has(idFor(current)))catalog.set(idFor(current),{id:idFor(current),href:current,label:labelFor(idFor(current),detailPage.textContent.trim())});
-function readSelection(){try{const parsed=JSON.parse(sessionStorage.getItem(key)||"[]");if(Array.isArray(parsed))return [...new Set(parsed.filter(id=>typeof id==="string"&&canAdd(id)&&catalog.has(id)))].slice(0,30)}catch{}return []}
+
+// The initial catalogue is generated from the published treatment-pricing table.
+// On first use the actual table is refreshed, so changes to clinic prices take precedence.
+let rateRows=[{"id":"price:consultation","label":"Consultation","category":"Consultation","price":"₹800","amount":800,"starting":false},{"id":"price:dermal-fillers","label":"Dermal fillers","category":"Fillers & skin boosters","price":"From ₹15,000","amount":15000,"starting":true},{"id":"price:skin-boosters-regular","label":"Skin boosters (regular)","category":"Fillers & skin boosters","price":"₹8,000","amount":8000,"starting":false},{"id":"price:teoxane-baby-glow","label":"TEOXANE Baby Glow","category":"Fillers & skin boosters","price":"₹20,000","amount":20000,"starting":false},{"id":"price:glow-tox","label":"Glow Tox","category":"Fillers & skin boosters","price":"₹10,000","amount":10000,"starting":false},{"id":"price:botox-upper-face","label":"Botox – upper face","category":"Botox & wrinkle treatments","price":"₹18,000","amount":18000,"starting":false},{"id":"price:botox-lower-face","label":"Botox – lower face","category":"Botox & wrinkle treatments","price":"₹18,000","amount":18000,"starting":false},{"id":"price:botox-full-face","label":"Botox – full face","category":"Botox & wrinkle treatments","price":"₹35,000","amount":35000,"starting":false},{"id":"price:botox-neck","label":"Botox – neck","category":"Botox & wrinkle treatments","price":"₹18,000","amount":18000,"starting":false},{"id":"price:masseter-botox","label":"Masseter Botox","category":"Botox & wrinkle treatments","price":"₹15,000","amount":15000,"starting":false},{"id":"price:gummy-smile-correction","label":"Gummy smile correction","category":"Botox & wrinkle treatments","price":"₹10,000","amount":10000,"starting":false},{"id":"price:shoulder-botox","label":"Shoulder Botox","category":"Botox & wrinkle treatments","price":"₹20,000","amount":20000,"starting":false},{"id":"price:botox-neck-lift","label":"Botox neck lift","category":"Botox & wrinkle treatments","price":"₹25,000","amount":25000,"starting":false},{"id":"price:thread-lifts","label":"Thread lifts","category":"Thread lifts","price":"From ₹35,000","amount":35000,"starting":true},{"id":"price:co2-laser","label":"CO₂ laser","category":"Skin, lasers & facials","price":"₹8,000","amount":8000,"starting":false},{"id":"price:chemical-peel","label":"Chemical peel","category":"Skin, lasers & facials","price":"₹4,000","amount":4000,"starting":false},{"id":"price:co2-laser-mole-removal","label":"CO₂ laser mole removal","category":"Skin, lasers & facials","price":"₹5,000","amount":5000,"starting":false},{"id":"price:scar-laser-small-scar","label":"Scar laser – small scar","category":"Skin, lasers & facials","price":"₹4,000","amount":4000,"starting":false},{"id":"price:scar-laser-large-scar","label":"Scar laser – large scar","category":"Skin, lasers & facials","price":"Quote after assessment","amount":null,"starting":false},{"id":"price:hydrafacial","label":"HydraFacial","category":"Skin, lasers & facials","price":"₹3,500","amount":3500,"starting":false},{"id":"price:bb-glow-with-microneedling","label":"BB Glow with microneedling","category":"Skin, lasers & facials","price":"₹5,000","amount":5000,"starting":false},{"id":"price:laser-hair-removal","label":"Laser hair removal","category":"Skin, lasers & facials","price":"Contact clinic","amount":null,"starting":false},{"id":"price:tranexa-peel-injection-pigmentation-dark-circles","label":"Tranexa peel + injection (pigmentation / dark circles)","category":"Pigmentation","price":"₹6,000","amount":6000,"starting":false},{"id":"price:cosmelan-peel","label":"Cosmelan peel","category":"Pigmentation","price":"₹30,000","amount":30000,"starting":false},{"id":"price:vitiligo-micropigmentation","label":"Vitiligo micropigmentation","category":"Pigmentation","price":"From ₹5,000","amount":5000,"starting":true},{"id":"price:hair-prp-gfc","label":"Hair PRP + GFC","category":"Hair restoration","price":"₹8,000","amount":8000,"starting":false},{"id":"price:hair-exosomes","label":"Hair exosomes","category":"Hair restoration","price":"₹7,000","amount":7000,"starting":false},{"id":"price:dute-exosomes-dutexome-hair","label":"DUTE exosomes (Dutexome) – hair","category":"Hair restoration","price":"₹10,000","amount":10000,"starting":false},{"id":"price:hair-fillers-each","label":"Hair fillers (each)","category":"Hair restoration","price":"₹10,000","amount":10000,"starting":false},{"id":"price:microblading","label":"Microblading","category":"Permanent makeup","price":"₹20,000","amount":20000,"starting":false},{"id":"price:permanent-lip-blush","label":"Permanent lip blush","category":"Permanent makeup","price":"₹18,000","amount":18000,"starting":false},{"id":"price:hifu-face","label":"HIFU – face","category":"HIFU","price":"From ₹20,000","amount":20000,"starting":true},{"id":"price:hifu-body","label":"HIFU – body","category":"HIFU","price":"From ₹30,000","amount":30000,"starting":true},{"id":"price:earlobe-repair-single-ear","label":"Earlobe repair – single ear","category":"Minor procedures","price":"₹8,000","amount":8000,"starting":false},{"id":"price:earlobe-repair-both-ears","label":"Earlobe repair – both ears","category":"Minor procedures","price":"₹14,000","amount":14000,"starting":false},{"id":"price:ear-piercing-single-ear","label":"Ear piercing – single ear","category":"Minor procedures","price":"₹3,000","amount":3000,"starting":false},{"id":"price:ear-piercing-both-ears","label":"Ear piercing – both ears","category":"Minor procedures","price":"₹5,000","amount":5000,"starting":false},{"id":"price:nose-piercing","label":"Nose piercing","category":"Minor procedures","price":"₹3,000","amount":3000,"starting":false}];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+const rateId=label=>"price:"+label.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const tidy=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g," ").trim();
+const rateLinks={
+ "/procedures/dermal-fillers/":["dermal-fillers"],
+ "/procedures/wrinkle-relaxation/":["botox-upper-face","botox-lower-face","botox-full-face","botox-neck","masseter-botox","gummy-smile-correction","shoulder-botox","botox-neck-lift"],
+ "/procedures/masseter-treatment/":["masseter-botox"],
+ "/procedures/skin-boosters/":["skin-boosters-regular"],
+ "/procedures/skin-boosters-biostimulators/":["skin-boosters-regular","teoxane-baby-glow"],
+ "/procedures/teoxane-babyglow/":["teoxane-baby-glow"],
+ "/procedures/threads/":["thread-lifts"],
+ "/procedures/fractional-co2/":["co2-laser","co2-laser-mole-removal"],
+ "/procedures/chemical-peels/":["chemical-peel","tranexa-peel-injection-pigmentation-dark-circles","cosmelan-peel"],
+ "/procedures/hydra-facial/":["hydrafacial"],
+ "/procedures/microneedling/":["bb-glow-with-microneedling"],
+ "/procedures/laser-hair-reduction/":["laser-hair-removal"],
+ "/procedures/hair-fillers/":["hair-fillers-each"],
+ "/procedures/prp-hair/":["hair-prp-gfc"],
+ "/procedures/gfc/":["hair-prp-gfc"],
+ "/procedures/exosome-therapies/":["hair-exosomes","dute-exosomes-dutexome-hair"],
+ "/procedures/microblading/":["microblading"],
+ "/procedures/lip-blush/":["permanent-lip-blush"],
+ "/procedures/permanent-makeup/":["microblading","permanent-lip-blush","vitiligo-micropigmentation"],
+ "/procedures/hifu/":["hifu-face"],
+ "/procedures/body-hifu/":["hifu-body"],
+ "/procedures/earlobe-repair/":["earlobe-repair-single-ear","earlobe-repair-both-ears"]
+};
+function putRates(rows){
+ for(const rate of rows)catalog.set(rate.id,{...rate,href:"/treatments-directory/#nm-"+rate.id.replace("price:","")});
+}
+putRates(rateRows);
+function optionsFor(id){
+ if(id.startsWith("price:"))return catalog.has(id)?[id]:[];
+ return (rateLinks[id]||[]).map(x=>"price:"+x).filter(x=>rateRows.some(r=>r.id===x));
+}
+function parseRateTable(doc){
+ const found=[];
+ for(const group of doc.querySelectorAll("#treatment-pricing .nm-rate-group")){
+  const category=group.querySelector("h3")?.textContent.trim();
+  if(!category)continue;
+  for(const tr of group.querySelectorAll("tbody tr")){
+   const label=tr.querySelector('th[scope="row"]')?.textContent.trim(),price=tr.querySelector("td")?.dataset.nmRateValue||tr.querySelector("td")?.textContent.trim();
+   if(!label||!price)continue;
+   const match=price.match(/₹\s*([\d,]+)/),amount=match?Number(match[1].replace(/,/g,"")):null;
+   if(amount!==null&&(!Number.isSafeInteger(amount)||amount<0))continue;
+   found.push({id:rateId(label),label,category,price,amount,starting:/^from\b/i.test(price)});
+  }
+ }
+ return found;
+}
+const qtyKey="neo-treatment-plan-qty-v1";
+function readQuantities(){try{const q=JSON.parse(sessionStorage.getItem(qtyKey)||"{}");return q&&typeof q==="object"&&!Array.isArray(q)?q:{}}catch{return {}}}
+let quantities=readQuantities();
+function quantity(id){const n=Number(quantities[id]);return Number.isInteger(n)&&n>=1&&n<=20?n:1}
+function getEstimate(){
+ let amount=0,quotes=0,starting=false,priced=0;
+ for(const id of selection){
+  const item=catalog.get(id);
+  if(item?.amount!=null){amount+=item.amount*quantity(id);priced++;starting=starting||item.starting}
+  else quotes++;
+ }
+ return {amount,quotes,starting,priced};
+}
+function estimateLabel(e=getEstimate()){
+ return e.priced?(e.starting?"From ":"")+money(e.amount)+(e.quotes?" + quote":""):(e.quotes?"Quote required":money(0));
+}
+function estimateDescription(){
+ const e=getEstimate();
+ return (e.priced?(e.starting?"Listed starting-price subtotal: ":"Tentative listed-price subtotal: ")+money(e.amount)+". ":"")+(e.quotes?e.quotes+" selection"+(e.quotes===1?"":"s")+" require assessment or quotation and are excluded. ":"")+"Listed rates include GST; discounts are not applied. Final plan and fees require clinical assessment.";
+}
+const ratePrice=id=>catalog.get(id)?.price||"Quote after assessment";
+function priceHint(id){
+ const options=optionsFor(id);
+ if(options.length===1)return ratePrice(options[0]);
+ if(options.length>1)return options.length+" price options";
+ return id.startsWith("/concerns/")?"Discuss at consultation":"Quote after assessment";
+}
+
+
+function readSelection(){try{const parsed=JSON.parse(sessionStorage.getItem(key)||"[]");if(Array.isArray(parsed))return [...new Set(parsed.filter(id=>typeof id==="string"&&catalog.has(id)))].slice(0,40)}catch{}return []}
 let selection=readSelection();
 const count=make("span","nm-plan-count","0");
 const entry=btn("nm-plan-entry","");
@@ -168,39 +251,123 @@ entry.setAttribute("aria-haspopup","dialog");entry.setAttribute("aria-label","My
 top.insertBefore(entry,top.querySelector(".nl-menu-toggle")||null);
 const notice=make("div","nm-plan-notice");notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");document.body.append(notice);
 let noticeTimer;
-const dialog=make("dialog","nm-plan-dialog");dialog.id="nm-plan-dialog";dialog.setAttribute("aria-labelledby","nm-plan-title");
-const drawerHead=make("div","nm-plan-head"),title=make("h2","","My treatment plan");title.id="nm-plan-title";
-const close=btn("nm-plan-close","×");close.setAttribute("aria-label","Close treatment plan");drawerHead.append(title,close);
-const intro=make("p","nm-plan-intro","Save the treatments or concerns you would like to discuss with Dr. Neha Mookim.");
-const list=make("div","nm-plan-list"),empty=make("p","nm-plan-empty","Your plan is empty. Explore a treatment category and select + to add an interest.");
-const footer=make("div","nm-plan-actions"),privacy=make("p","nm-plan-note","Your shortlist stays in this browser tab until you choose to share it. Treatments, combinations and pricing are confirmed after clinical assessment.");
-const clear=btn("nm-plan-clear","Clear plan");
+const dialog=make("dialog","nm-plan-dialog nm-estimator");dialog.id="nm-plan-dialog";dialog.setAttribute("aria-labelledby","nm-plan-title");dialog.dataset.mode="prices";
+const drawerHead=make("div","nm-plan-head"),headCopy=make("div"),kicker=make("p","nm-estimate-kicker","Clinique Neo Morpha"),title=make("h2","","Treatment prices & estimate");title.id="nm-plan-title";
+headCopy.append(kicker,title);const close=btn("nm-plan-close","×");close.setAttribute("aria-label","Close treatment estimate");drawerHead.append(headCopy,close);
+const intro=make("p","nm-plan-intro","Choose treatments and options to build an indicative estimate. Listed rates are inclusive of GST.");
+const tabs=make("div","nm-estimate-tabs"),browseTab=btn("nm-estimate-tab","Browse prices"),planTab=btn("nm-estimate-tab","My plan (0)");
+tabs.append(browseTab,planTab);
+const layout=make("div","nm-estimate-layout"),browse=make("section","nm-price-picker"),cart=make("section","nm-estimate-cart");
+browse.setAttribute("aria-label","To add: clinic price list");cart.setAttribute("aria-label","Selected treatments");
+const controls=make("div","nm-price-filters"),search=make("input","nm-price-search");search.type="search";search.placeholder="Search fillers, Botox, CO₂…";search.setAttribute("aria-label","Search treatment prices");search.autocomplete="off";
+const category=make("select","nm-price-category");category.setAttribute("aria-label","Filter price categories");
+const reset=btn("nm-price-reset","Show all prices");reset.hidden=true;
+const results=make("div","nm-price-results");results.setAttribute("role","status");results.setAttribute("aria-live","polite");
+const rateList=make("div","nm-price-list");controls.append(search,category,reset,results);browse.append(make("h3","nm-estimate-pane-title","Select your treatments"),controls,rateList);
+const cartHead=make("div","nm-cart-head"),cartTitle=make("h3","nm-estimate-pane-title","Your selection"),clear=btn("nm-plan-clear","Clear plan");cartHead.append(cartTitle,clear);
+const list=make("div","nm-plan-list"),empty=make("p","nm-plan-empty","Your plan is empty. Add a listed treatment to see your estimated bill here.");
+cart.append(cartHead,list,empty);
+layout.append(browse,cart);
+const footer=make("div","nm-plan-actions nm-estimate-summary"),totalBlock=make("div","nm-estimate-total-block"),totalCopy=make("div"),totalLabel=make("span","nm-total-label","Tentative subtotal"),total=make("strong","nm-estimate-total","₹0"),detail=make("p","nm-estimate-detail","");total.setAttribute("role","status");total.setAttribute("aria-live","polite");
+totalCopy.append(totalLabel,total,detail);
+const viewPlan=btn("nm-plan-primary nm-view-estimate","View plan");
+totalBlock.append(totalCopy,viewPlan);
+const bookingActions=make("div","nm-estimate-checkout");
 const book=anchor("/appointments/?plan=1","nm-plan-primary","Request a consultation");
-const send=anchor("#","nm-plan-secondary","Share selected treatments via WhatsApp");send.target="_blank";send.rel="noopener noreferrer";
-const prices=anchor("/treatments-directory/#treatment-pricing","nm-plan-price","View clinic treatment prices");
-const continueBtn=btn("nm-plan-secondary","Continue exploring");
-footer.append(book,send,prices,clear,continueBtn,privacy);
-dialog.append(drawerHead,intro,list,empty,footer);document.body.append(dialog);
-let previousFocus=null;
+const send=anchor("#","nm-plan-secondary","Send estimate via WhatsApp");send.target="_blank";send.rel="noopener noreferrer";
+const continueBtn=btn("nm-plan-secondary nm-continue-explore","Continue exploring");
+bookingActions.append(book,send,continueBtn);
+const privacy=make("p","nm-plan-note","Quantities are for estimation only, not medical doses. Prices are indicative; final suitability, combination, number of sessions, discounts and charges are confirmed by the clinic. Your selections stay in this browser tab until you share them.");
+footer.append(totalBlock,bookingActions,privacy);
+dialog.append(drawerHead,intro,tabs,layout,footer);document.body.append(dialog);
+let previousFocus=null,filterIds=null,rateRefresh=null;
+function setMode(mode){dialog.dataset.mode=mode==="prices"?"prices":"plan";browseTab.setAttribute("aria-pressed",String(mode==="prices"));planTab.setAttribute("aria-pressed",String(mode!=="prices"))}
 function closeDrawer(){if(dialog.open)dialog.close()}
-function openDrawer(){previousFocus=document.activeElement;menus.forEach(m=>m.open=false);nav.classList.remove("is-open");header.querySelector(".nl-menu-toggle")?.setAttribute("aria-expanded","false");if(!dialog.open){dialog.showModal();document.body.classList.add("nm-plan-open");close.focus()}}
-entry.addEventListener("click",openDrawer);close.addEventListener("click",closeDrawer);continueBtn.addEventListener("click",closeDrawer);
+function clearRateFilter(){filterIds=null;reset.hidden=true;search.value="";category.value="";renderRates()}
+function openDrawer(mode="plan",filter=null){
+ mode=mode==="prices"?"prices":"plan";
+ if(!dialog.open)previousFocus=document.activeElement;
+ menus.forEach(m=>m.open=false);nav.classList.remove("is-open");header.querySelector(".nl-menu-toggle")?.setAttribute("aria-expanded","false");
+ if(mode==="prices"){filterIds=filter?new Set(filter):null;reset.hidden=!filterIds;search.value="";category.value="";renderRates()}
+ setMode(mode);
+ if(!dialog.open){dialog.showModal();document.body.classList.add("nm-plan-open");close.focus()}
+ if(mode==="prices")refreshPublishedRates();
+}
+entry.addEventListener("click",()=>openDrawer("plan"));close.addEventListener("click",closeDrawer);continueBtn.addEventListener("click",()=>{if(dialog.dataset.mode==="plan"){clearRateFilter();setMode("prices");refreshPublishedRates()}else closeDrawer()});
+browseTab.addEventListener("click",()=>{clearRateFilter();setMode("prices");refreshPublishedRates()});planTab.addEventListener("click",()=>setMode("plan"));viewPlan.addEventListener("click",()=>setMode("plan"));
 dialog.addEventListener("close",()=>{document.body.classList.remove("nm-plan-open");if(previousFocus?.isConnected&&previousFocus.getClientRects().length)previousFocus.focus();else entry.focus()});
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDrawer()}});
 function toggleItem(id){
  const item=catalog.get(id);if(!item)return;
  const exists=selection.includes(id);
- if(!exists&&selection.length>=30){flash("Your plan has 30 interests. Remove an item before adding another.");return}
- selection=exists?selection.filter(x=>x!==id):[...selection,id];persist();sync();flash((exists?"Removed: ":"Added to plan: ")+item.label);
+ if(!exists&&selection.length>=40){flash("Your plan has 40 selections. Remove an item before adding another.");return}
+ selection=exists?selection.filter(x=>x!==id):[...selection,id];
+ if(exists)delete quantities[id];else quantities[id]=1;
+ persist();sync();flash((exists?"Removed: ":"Added to plan: ")+item.label);
+}
+function changeQuantity(id,delta){
+ if(!selection.includes(id)||catalog.get(id)?.amount==null)return;
+ quantities[id]=Math.max(1,Math.min(20,quantity(id)+delta));persist();sync();
+ const control=[...list.querySelectorAll("[data-nm-qty]")].find(b=>b.dataset.nmQty===id&&b.dataset.nmDelta===String(delta));
+ if(control&&!control.disabled)control.focus();else list.querySelector(".nm-plan-remove")?.focus();
 }
 function flash(text){notice.textContent=text;notice.classList.add("is-visible");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.classList.remove("is-visible"),3200)}
-function persist(){try{sessionStorage.setItem(key,JSON.stringify(selection))}catch{}}
-clear.addEventListener("click",()=>{selection=[];persist();sync();flash("Treatment plan cleared");continueBtn.focus()});
-function addButton(item,full=false){
- const b=btn(full?"button outline nm-add-treatment":"nm-add","");b.dataset.nmAdd=item.id;b.dataset.nmFull=full?"1":"0";b.addEventListener("click",()=>toggleItem(item.id));return b
+function persist(){try{sessionStorage.setItem(key,JSON.stringify(selection));sessionStorage.setItem(qtyKey,JSON.stringify(quantities))}catch{}}
+clear.addEventListener("click",()=>{selection=[];quantities={};persist();sync();flash("Treatment plan cleared");browseTab.focus()});
+function selectInterest(id){
+ const choices=optionsFor(id);
+ if(choices.length>1){openDrawer("prices",choices);return}
+ toggleItem(choices[0]||id);
 }
-function labels(){return selection.map(id=>catalog.get(id)?.label).filter(Boolean)}
-function refreshButton(b){const label=catalog.get(b.dataset.nmAdd)?.label;if(!label)return;const on=selection.includes(b.dataset.nmAdd);b.textContent=b.dataset.nmFull==="1"?(on?"✓ In my plan":"＋ Add to my plan"):(on?"✓":"+");b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",(on?"Remove ":"Add ")+label+(on?" from my plan":" to my plan"));b.title=(on?"Remove from plan":"Add to plan")}
+function addButton(item,full=false){
+ const b=btn(full?"button outline nm-add-treatment":"nm-add","");b.dataset.nmAdd=item.id;b.dataset.nmFull=full?"1":"0";b.addEventListener("click",()=>selectInterest(item.id));return b
+}
+function labels(){return selection.map(id=>{const item=catalog.get(id);if(!item)return "";if(item.amount==null)return item.label+" — quote/consultation";const q=quantity(id);return item.label+" × "+q+" — "+(item.starting?"from ":"")+money(item.amount*q)}).filter(Boolean)}
+function refreshButton(b){
+ const id=b.dataset.nmAdd,item=catalog.get(id);if(!item)return;
+ const opts=optionsFor(id),multiple=opts.length>1,target=opts[0]||id,on=selection.includes(target);
+ b.classList.toggle("nm-choose",multiple);
+ b.textContent=multiple?(b.dataset.nmFull==="1"?"Choose price options":"Choose"):(b.dataset.nmFull==="1"?(on?"✓ In my plan":"＋ Add to my plan"):(on?"✓":"+"));
+ if(multiple){b.removeAttribute("aria-pressed");b.setAttribute("aria-label","Choose price options for "+item.label);b.title="Choose options and prices"}
+ else{b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",(on?"Remove ":"Add ")+catalog.get(target).label+(on?" from my plan":" to my plan"));b.title=(on?"Remove from plan":"Add to plan")}
+}
+function setupCategories(){
+ const previous=category.value;
+ category.replaceChildren(new Option("All categories",""),...[...new Set(rateRows.map(r=>r.category))].map(s=>new Option(s,s)));
+ if([...category.options].some(o=>o.value===previous))category.value=previous;
+}
+function renderRates(){
+ const words=tidy(search.value).split(/\s+/).filter(Boolean);
+ const matches=rateRows.filter(r=>(!filterIds||filterIds.has(r.id))&&(!category.value||r.category===category.value)&&words.every(w=>tidy(r.label+" "+r.category).includes(w)));
+ rateList.replaceChildren();results.textContent=matches.length+" listed option"+(matches.length===1?"":"s");
+ if(!matches.length){rateList.append(make("p","nm-no-result","No matching listed rates. Try another search or contact the clinic for a personalised quote."));return}
+ let lastCategory="";
+ for(const r of matches){
+  if(r.category!==lastCategory){lastCategory=r.category;rateList.append(make("h4","nm-price-group-label",r.category))}
+  const row=make("div","nm-price-option"),copy=make("div"),name=make("strong","nm-rate-name",r.label),price=make("span","nm-rate-amount",r.price);
+  copy.append(name,price);row.append(copy,addButton(catalog.get(r.id)));rateList.append(row);
+ }
+ rateList.querySelectorAll("[data-nm-add]").forEach(refreshButton);
+}
+search.addEventListener("input",renderRates);category.addEventListener("change",()=>{filterIds=null;reset.hidden=true;renderRates()});reset.addEventListener("click",clearRateFilter);
+setupCategories();renderRates();
+function refreshPublishedRates(){
+ if(rateRefresh)return rateRefresh;
+ rateRefresh=(async()=>{
+  try{
+   const existing=document.querySelector("#treatment-pricing .nm-rate-grid");let doc=document;
+   if(!existing){const response=await fetch("/treatments-directory/",{credentials:"same-origin",cache:"no-cache"});if(!response.ok)throw Error("Prices unavailable");doc=new DOMParser().parseFromString(await response.text(),"text/html")}
+   const updated=parseRateTable(doc);if(!updated.length)throw Error("Price table unavailable");
+   // Keep previously saved options that are no longer priced as quote-only.
+   const newIds=new Set(updated.map(r=>r.id));
+   for(const old of rateRows)if(!newIds.has(old.id))catalog.set(old.id,{...catalog.get(old.id),amount:null,price:"Quote required — rate no longer listed",starting:false});
+   rateRows=updated;putRates(rateRows);setupCategories();renderRates();
+   document.querySelectorAll("[data-nm-price-hint]").forEach(el=>el.textContent=priceHint(el.dataset.nmPriceHint));
+   sync();
+  }catch{/* The embedded catalogue is the last verified published price list. */}
+ })();
+ return rateRefresh;
+}
 function refreshBooking(){
  const service=document.getElementById("service"),form=document.getElementById("booking-form");if(!form||!service)return;
  let option=[...service.options].find(o=>o.value===bookingValue);
@@ -210,18 +377,37 @@ function refreshBooking(){
  let panel=document.getElementById("nm-booking-plan");
  if(!panel){panel=make("div","nm-booking-plan");panel.id="nm-booking-plan";service.closest("label").after(panel)}
  const active=service.value===bookingValue&&selection.length>0;panel.hidden=!active;
- if(active){panel.replaceChildren(make("strong","","Your treatment interests"),make("p","",labels().join(" · ")),make("p","nm-plan-note","A consented appointment request is saved as a personalised treatment consultation. To share your full shortlist with reception, send the prefilled WhatsApp message after submitting."));const edit=btn("nm-inline-button","Edit my plan");edit.addEventListener("click",openDrawer);panel.append(edit)}
+ if(active){panel.replaceChildren(make("strong","","Your treatment estimate: "+estimateLabel()),make("p","",labels().join(" · ")),make("p","nm-plan-note","Your appointment is recorded as a personalised treatment consultation. To send the complete shortlist and estimate to reception, use the prefilled WhatsApp message after submitting."));const edit=btn("nm-inline-button","Edit my plan");edit.addEventListener("click",()=>openDrawer("plan"));panel.append(edit)}
 }
 function sync(){
- count.textContent=String(selection.length);
- entry.setAttribute("aria-label","My treatment plan, "+selection.length+" selected");
+ const e=getEstimate();
+ count.textContent=String(selection.length);planTab.textContent="My plan ("+selection.length+")";
+ entry.setAttribute("aria-label","My treatment plan, "+selection.length+" selected; "+estimateLabel());
  document.querySelectorAll("[data-nm-add]").forEach(refreshButton);
  list.replaceChildren();empty.hidden=selection.length!==0;
- selection.forEach(id=>{const item=catalog.get(id);if(!item)return;const row=make("div","nm-plan-item"),copy=make("div"),a=anchor(item.href,"nm-plan-item-name",item.label),type=make("span","nm-item-type",id.startsWith("/concerns/")?"Concern for discussion":"Treatment for discussion"),remove=btn("nm-plan-remove","Remove");remove.setAttribute("aria-label","Remove "+item.label);remove.addEventListener("click",()=>{toggleItem(id);(list.querySelector(".nm-plan-remove")||continueBtn).focus()});copy.append(a,type);row.append(copy,remove);list.append(row)});
- book.hidden=send.hidden=clear.hidden=!selection.length;
- send.href="https://wa.me/918292682859?text="+encodeURIComponent("Hello Clinique Neo Morpha. I would like to discuss these treatment interests with Dr. Neha Mookim:\n"+labels().map(x=>"• "+x).join("\n")+"\nPlease advise consultation availability and suitability.");
+ selection.forEach(id=>{
+  const item=catalog.get(id);if(!item)return;
+  const row=make("div","nm-plan-item nm-estimate-item"),copy=make("div","nm-estimate-item-copy"),name=anchor(item.href,"nm-plan-item-name",item.label);
+  const type=make("span","nm-item-type",item.amount!=null?item.price+" per listed item":(id.startsWith("/concerns/")?"Concern for discussion":"Quote after assessment"));
+  copy.append(name,type);
+  const remove=btn("nm-plan-remove","Remove");remove.setAttribute("aria-label","Remove "+item.label);remove.addEventListener("click",()=>{toggleItem(id);(list.querySelector(".nm-plan-remove")||browseTab).focus()});
+  const controls=make("div","nm-estimate-item-controls");
+  if(item.amount!=null){
+   const stepper=make("div","nm-qty"),minus=btn("nm-qty-btn","−"),plus=btn("nm-qty-btn","+"),q=make("span","nm-qty-value",String(quantity(id)));
+   for(const [b,delta,word] of [[minus,-1,"Decrease"],[plus,1,"Increase"]]){b.dataset.nmQty=id;b.dataset.nmDelta=String(delta);b.setAttribute("aria-label",word+" quantity of "+item.label);b.addEventListener("click",()=>changeQuantity(id,delta))}
+   minus.disabled=quantity(id)<=1;plus.disabled=quantity(id)>=20;
+   stepper.setAttribute("aria-label","Quantity of "+item.label);stepper.append(minus,q,plus);
+   controls.append(stepper,make("strong","nm-line-total",(item.starting?"From ":"")+money(item.amount*quantity(id))));
+  }else controls.append(make("span","nm-line-quote","Quote required"));
+  controls.append(remove);row.append(copy,controls);list.append(row);
+ });
+ clear.hidden=!selection.length;book.hidden=send.hidden=!selection.length;
+ total.textContent=estimateLabel(e);document.querySelectorAll("[data-nm-menu-total]").forEach(el=>el.textContent=estimateLabel(e));totalLabel.textContent=e.starting?"Starting-price subtotal":"Tentative subtotal";
+ detail.textContent=(e.quotes?e.quotes+" quote-only selection"+(e.quotes===1?"":"s")+" not included. ":"")+(e.priced?"GST included · before clinic discounts":"Add a listed treatment to calculate its price.");
+ send.href="https://wa.me/918292682859?text="+encodeURIComponent("Hello Clinique Neo Morpha. I would like to discuss these treatment interests:\n"+labels().map(x=>"• "+x).join("\n")+"\n\n"+estimateDescription()+"\nPlease confirm the treatment options, actual fees and consultation availability.");
  refreshBooking();
 }
+
 function picture(spec,secondary=false){
  const link=anchor(spec[2],"nm-visual-card",""),frame=make("div","nm-visual-frame"),img=make("img");img.alt="";img.loading="lazy";img.decoding="async";img.width=320;img.height=390;img.src=spec[0];frame.append(img);img.addEventListener("error",()=>{img.hidden=true;frame.classList.add("nm-visual-fallback")},{once:true});link.append(frame,make("span","nm-visual-label",spec[1]));if(secondary)link.classList.add("nm-visual-secondary");return link
 }
@@ -232,13 +418,13 @@ data.forEach(({menu,panel,meta,groups,all,i})=>{
  const search=make("input","nm-mega-search");search.type="search";search.placeholder="Search this collection";search.setAttribute("aria-label","Search "+meta.title);search.autocomplete="off";
  const closeMenu=btn("nm-mega-close","×");closeMenu.setAttribute("aria-label","Close "+meta.title+" menu");closeMenu.addEventListener("click",()=>{menu.open=false;menu.querySelector("summary")?.focus()});
  const headActions=make("div","nm-mega-head-actions");headActions.append(search,closeMenu);head.append(headCopy,headActions);
- const columns=make("div","nm-mega-columns"),rail=make("div","nm-mega-rail"),content=make("div","nm-mega-content"),visual=make("div","nm-mega-visuals"),rows=make("div","nm-mega-rows"),subhead=make("h3","nm-mega-subheading"),hint=make("p","nm-mega-hint","Select + to save a treatment to your plan.");
+ const columns=make("div","nm-mega-columns"),rail=make("div","nm-mega-rail"),content=make("div","nm-mega-content"),visual=make("div","nm-mega-visuals"),rows=make("div","nm-mega-rows"),subhead=make("h3","nm-mega-subheading"),hint=make("p","nm-mega-hint","Select + to add an interest; choose price options where available.");
  const groupBtns=meta.groupNames.map((name,index)=>{const b=btn("nm-group",name);b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{search.value="";show(index);});rail.append(b);return b});
  rail.append(anchor(all,"nm-mega-view-all","View entire collection"));
  content.append(subhead,hint,rows);
  columns.append(rail,content,visual);
  const bottom=make("div","nm-mega-footer"),viewPlan=btn("nm-footer-plan","View my plan");viewPlan.addEventListener("click",openDrawer);
- bottom.append(make("span","","Every treatment begins with an individual assessment."),viewPlan);
+ const menuTotal=make("span","nm-menu-estimate",estimateLabel());menuTotal.dataset.nmMenuTotal="";bottom.append(make("span","","Every treatment begins with an individual assessment."),menuTotal,viewPlan);
  panel.append(head,columns,bottom);
  let active=-1,rendered=false;
  function show(index,query=""){
@@ -247,12 +433,12 @@ data.forEach(({menu,panel,meta,groups,all,i})=>{
   const list=query?[...new Map(groups.flat().filter(x=>x.label.toLocaleLowerCase().includes(query)).map(x=>[x.href,x])).values()]:(groups[index]||[]);
   rows.replaceChildren();
   if(!list.length)rows.append(make("p","nm-no-result","No matching treatments in this collection."));
-  list.forEach(item=>{const row=make("div","nm-treatment-row"),a=anchor(item.href,"nm-treatment-link",item.label);row.append(a);if(item.id)row.append(addButton(item));else row.append(make("span","nm-treatment-info","View"));rows.append(row)});
+  list.forEach(item=>{const row=make("div","nm-treatment-row"),copy=make("div","nm-treatment-copy"),a=anchor(item.href,"nm-treatment-link",item.label);copy.append(a);if(item.id){const price=make("span","nm-treatment-price",priceHint(item.id));price.dataset.nmPriceHint=item.id;copy.append(price)}row.append(copy);if(item.id)row.append(addButton(item));else row.append(make("span","nm-treatment-info","View"));rows.append(row)});
   if(!query){visual.replaceChildren(picture(meta.visuals[index]||featured[i]),picture(featured[i],true))}
   rows.querySelectorAll("[data-nm-add]").forEach(refreshButton);
  }
  search.addEventListener("input",()=>{const query=search.value.trim().toLocaleLowerCase();show(active<0?0:active,query)});
- menu.addEventListener("toggle",()=>{if(menu.open&&!rendered){rendered=true;show(0)}});
+ menu.addEventListener("toggle",()=>{if(menu.open){if(!rendered){rendered=true;show(0)}refreshPublishedRates()}});
  // Keep the full collection accessible even before opening the dropdown.
  if(menu.open){rendered=true;show(0)}
 });
@@ -263,14 +449,26 @@ for(const link of document.querySelectorAll("#directory-list>a[data-search-item]
  const row=make("div","nm-directory-entry");link.before(row);row.append(link,addButton(item));
  row.setAttribute("data-nm-directory-row","");
 }
+// Add exact published price rows directly to the same estimate.
+const priceSection=document.querySelector("#treatment-pricing");
+if(priceSection){
+ const priceCta=make("div","nm-price-cta"),open=btn("button","Build my estimate");open.addEventListener("click",()=>openDrawer("prices"));priceCta.append(open,make("span","nm-price-cta-caption","Select treatments below or use the interactive estimator."));
+ priceSection.querySelector(".nm-rate-grid")?.before(priceCta);
+ for(const tr of priceSection.querySelectorAll(".nm-rate-group tbody tr")){
+  const label=tr.querySelector('th[scope="row"]')?.textContent.trim(),td=tr.querySelector("td");if(!label||!td)continue;
+  const item=catalog.get(rateId(label));if(!item)continue;
+  tr.id="nm-"+item.id.replace("price:","");td.dataset.nmRateValue=td.textContent.trim();
+  const wrap=make("div","nm-rate-cell");wrap.append(make("span","",td.dataset.nmRateValue),addButton(item));td.replaceChildren(wrap);
+ }
+}
 const cta=document.querySelector("main .nl-page-hero .nl-cta");
 if(detailPage&&cta&&catalog.has(idFor(current)))cta.append(addButton(catalog.get(idFor(current)),true));
 const homeExplore=document.querySelector(".clinic-home-hero .nl-cta");
-if(homeExplore){const b=btn("button outline nm-hero-explore","Discover treatments");b.addEventListener("click",()=>{const t=header.querySelector(".nl-menu-toggle");if(t&&getComputedStyle(t).display!=="none"&&!nav.classList.contains("is-open"))t.click();const m=menus[0];if(m){m.open=true;m.querySelector("summary")?.focus({preventScroll:true});}});const old=homeExplore.querySelector('a[href="/concerns/"]');if(old)old.replaceWith(b);else homeExplore.prepend(b)}
+if(homeExplore){const estimateLink=homeExplore.querySelector('a[href="/treatments-directory/#treatment-pricing"]');if(estimateLink){estimateLink.textContent="Build an estimate";estimateLink.addEventListener("click",e=>{e.preventDefault();openDrawer("prices")})}const b=btn("button outline nm-hero-explore","Discover treatments");b.addEventListener("click",()=>{const t=header.querySelector(".nl-menu-toggle");if(t&&getComputedStyle(t).display!=="none"&&!nav.classList.contains("is-open"))t.click();const m=menus[0];if(m){m.open=true;m.querySelector("summary")?.focus({preventScroll:true});}});const old=homeExplore.querySelector('a[href="/concerns/"]');if(old)old.replaceWith(b);else homeExplore.prepend(b)}
 const service=document.getElementById("service");
 if(service){refreshBooking();if(new URLSearchParams(location.search).get("plan")==="1"&&selection.length)service.value=bookingValue;service.addEventListener("change",refreshBooking)}
-window.NeoTreatmentPlan={bookingLabels:()=>service?.value===bookingValue?labels():[]};
-window.addEventListener("pageshow",e=>{if(e.persisted){selection=readSelection();sync()}});
+window.NeoTreatmentPlan={openPriceList:()=>openDrawer("prices"),bookingLabels:()=>service?.value===bookingValue?labels():[],bookingEstimate:()=>service?.value===bookingValue&&selection.length?estimateDescription():""};
+window.addEventListener("pageshow",e=>{if(e.persisted){selection=readSelection();quantities=readQuantities();sync()}});
 sync();
 })();
 
@@ -330,7 +528,7 @@ bookingForm.addEventListener("submit",async e=>{
   if(!validTimes.includes(time.value)){refreshSlots();const result=document.getElementById("form-result");result.hidden=false;result.textContent="Please choose an available preferred time on your selected date. Reception confirms the final appointment.";return}
   const formattedDate=new Intl.DateTimeFormat("en-IN",{dateStyle:"long",timeZone:"Asia/Kolkata"}).format(new Date(date.value+"T12:00:00+05:30"));
   const planInterests=window.NeoTreatmentPlan?.bookingLabels()||[];
-   const message=["Hello Clinique Neo Morpha, I would like to request a consultation.","Name: "+name,"Mobile: "+mobile,"Service: "+service.value,...(planInterests.length?["Treatment interests: "+planInterests.join("; ")]:[]),"Doctor: "+doctor.value,"Preferred date: "+formattedDate,"Preferred time: "+time.value,"Please confirm availability and appointment details. Thank you."].join("\n");
+   const message=["Hello Clinique Neo Morpha, I would like to request a consultation.","Name: "+name,"Mobile: "+mobile,"Service: "+service.value,...(planInterests.length?["Treatment interests: "+planInterests.join("; "),window.NeoTreatmentPlan?.bookingEstimate()||""]:[]),"Doctor: "+doctor.value,"Preferred date: "+formattedDate,"Preferred time: "+time.value,"Please confirm availability and appointment details. Thank you."].join("\n");
   const result=document.getElementById("form-result"),submitButton=bookingForm.querySelector("button[type=submit]");
   const whatsApp="https://wa.me/"+CLINIC_PHONE+"?text="+encodeURIComponent(message);
   result.hidden=false;
