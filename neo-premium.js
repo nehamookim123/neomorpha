@@ -215,3 +215,51 @@ document.querySelectorAll(".nl-nav > .nl-wrap").forEach(group=>{let link=group.q
  frame.title=link.getAttribute("aria-label").replace(/^Play /,"");frame.allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("tabindex","0");
  event.preventDefault();player.replaceChildren(frame);frame.focus();
 });
+
+
+/* Patient-initiated contact: direct official clinic number, no extra trackers. */
+(()=>{
+  if(!document.querySelector(".nl-header")||document.querySelector(".neo-direct-contact,.mobile-bar,.wa-float"))return;
+  const phone="tel:+918292682859";
+  const whatsapp="https://wa.me/918292682859?text="+encodeURIComponent("Hello Clinique Neo Morpha, I would like to speak with Dr. Neha Mookim or request a consultation.");
+  const path=location.pathname.toLowerCase();
+  const services=[
+    [/^\/(hair-fall-consultation)\//,"Hair restoration"],
+    [/^\/concerns\/hair-loss\//,"Hair restoration"],
+    [/^\/procedures\/(prp-hair|gfc|hair-fillers|hair-restoration)\//,"Hair restoration"],
+    [/^\/procedures\/(thread-lift|aptos-threads|threads)\//,"Thread lifts"],
+    [/^\/procedures\/(dermal-fillers|lip-enhancement|cheek-enhancement|jawline-contouring)\//,"Dermal fillers"],
+    [/^\/procedures\/(wrinkle-relaxation|forehead-lines|frown-lines|crows-feet)\//,"Anti-wrinkle injections"],
+    [/^\/(body-sculpting|concerns\/body-fat|procedures\/(jordi-shape|body-hifu|ems))\//,"Body contouring"],
+    [/^\/(concerns\/(acne-scars|other-scars)|procedures\/(fractional-co2|keloid-treatment|q-switch-laser|carbon-peel))\//,"Laser & skin"],
+    [/^\/facial-aesthetics\//,"Facial aesthetics"]
+  ];
+  const selected=services.find(([pattern])=>pattern.test(path))?.[1];
+  const booking="/appointments/"+(selected?"?service="+encodeURIComponent(selected):"");
+  const bar=document.createElement("nav");
+  bar.className="neo-direct-contact";
+  bar.setAttribute("aria-label","Contact Clinique Neo Morpha");
+  const destinations=[["Call",phone,"Call the clinic"],["WhatsApp",whatsapp,"Message the clinic on WhatsApp"],["Book visit",booking,"Request a clinic appointment"]];
+  for(const [label,url,accessible] of destinations){
+    const a=document.createElement("a");a.href=url;a.textContent=label;a.setAttribute("aria-label",accessible);bar.append(a);
+  }
+  const style=document.createElement("style");
+  style.textContent=`
+.neo-direct-contact{display:none}
+@media(max-width:850px){
+  .neo-direct-contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;position:fixed;bottom:0;left:0;right:0;z-index:31;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#fffaf6;border-top:1px solid #d8bdaf;box-shadow:0 -4px 16px #47223514}
+  .neo-direct-contact a{display:grid;place-items:center;min-height:44px;padding:5px;color:#632b3c;border:1px solid #895568;border-radius:4px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;text-align:center}
+  .neo-direct-contact a:nth-child(2){background:#632b3c;color:#fff}
+  body.neo-contact-enabled{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  body.neo-contact-enabled #neo-analytics-choice{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .neo-direct-contact a:focus-visible{outline:3px solid #b17b44;outline-offset:2px}
+  body.neo-contact-enabled:has(input:focus,textarea:focus,select:focus) .neo-direct-contact{visibility:hidden}
+}
+@media print{.neo-direct-contact{display:none!important}}
+`;
+  document.head.append(style);document.body.append(bar);document.body.classList.add("neo-contact-enabled");
+  const top=document.querySelector(".top-hours")?.parentElement;
+  if(top&&!top.querySelector('[href^="https://wa.me/"]')){
+    const link=document.createElement("a");link.href=whatsapp;link.textContent="WhatsApp";top.append(link);
+  }
+})();
