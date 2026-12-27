@@ -34,7 +34,17 @@ const META_PIXEL="1449614477378872";
 (()=>{if(window.fbq)return;const n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!window._fbq)window._fbq=n;n.push=n;n.loaded=true;n.version="2.0";n.queue=[];const sc=document.createElement("script");sc.async=true;sc.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(sc)})();
 fbq("consent",consented()?"grant":"revoke");fbq("init",META_PIXEL);fbq("track","PageView");
 function metaConsent(on){try{fbq("consent",on?"grant":"revoke");if(on)fbq("track","PageView")}catch{}}
-function conversion(kind){try{gtag("event","conversion",{send_to:CONV[kind]})}catch{}try{fbq("track",kind==="appointment"?"Lead":"Contact")}catch{}}
+const sentBookings=new Set();
+function conversion(kind,record){
+ try{
+  if(kind!=="appointment")gtag("event","conversion",{send_to:CONV[kind]});
+  else if(record?.kind==="Appointment"&&record.consent===true&&consented()&&!sentBookings.has(record.requestId)){
+   gtag("event","conversion",{send_to:CONV.appointment,transaction_id:record.requestId,value:1,currency:"INR"});
+   sentBookings.add(record.requestId);
+  }
+ }catch{}
+ try{fbq("track",kind==="appointment"?"Lead":"Contact")}catch{}
+}
 window.NeoMorphaConversion=conversion;
 async function send(payload){
  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
@@ -48,7 +58,7 @@ async function send(payload){
 async function submitLead(payload){
  const record={...payload,type:"lead",requestId:payload.requestId||crypto.randomUUID(),source:currentSource};
  let r;try{r=await send(record)}catch{await new Promise(resolve=>setTimeout(resolve,600));r=await send(record)}
- conversion("appointment");return r;
+ conversion("appointment",record);return r;
 }
 window.NeoMorphaCRM={submitLead};
 let viewed=false,started=false;
