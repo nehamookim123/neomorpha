@@ -1,3 +1,5 @@
+/* Load the same contact bar on every premium patient-facing page. */
+(()=>{if(document.getElementById("neo-contact-bar-loader"))return;const script=document.createElement("script");script.id="neo-contact-bar-loader";script.src="/neo-contact-bar.js?v=20261227";script.async=true;document.head.appendChild(script)})();
 /* Clinic Desk: consent-based, minimal anonymous analytics and enquiry recording. */
 (()=>{
 "use strict";
