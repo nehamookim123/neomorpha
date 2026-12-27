@@ -6,8 +6,8 @@ function mount(){
   const css=document.createElement("style");
   css.id="neo-contact-bar-style";
   css.textContent=`
-#neo-contact-bar{position:fixed;z-index:1000;right:20px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:342px;max-width:calc(100vw - 28px);padding:5px;box-sizing:border-box;color:#64253c;background:#fffaf4;border:1px solid #c9a980;border-radius:15px;box-shadow:0 5px 26px #2916213d;font:500 12px/1.25 Jost,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;isolation:isolate}
-#neo-contact-bar a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:53px;padding:5px 3px;box-sizing:border-box;border:1px solid transparent;border-radius:10px;text-align:center;text-decoration:none!important;color:#64253c;background:transparent;white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
+#neo-contact-bar{position:fixed;z-index:1000;right:20px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:382px;max-width:calc(100vw - 28px);padding:5px;box-sizing:border-box;color:#64253c;background:#fffaf4;border:1px solid #c9a980;border-radius:15px;box-shadow:0 5px 26px #2916213d;font:500 12px/1.25 Jost,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;isolation:isolate}
+#neo-contact-bar a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:53px;padding:5px 3px;box-sizing:border-box;border:1px solid transparent;border-radius:10px;text-align:center;text-decoration:none!important;color:#64253c;background:transparent;white-space:normal;line-height:1.18;transition:color .15s,background .15s,border-color .15s}
 #neo-contact-bar a svg{display:block;width:21px;height:21px;flex:none;color:#8b6443;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #neo-contact-bar a.neo-contact-chat{color:#fff;background:#456a54;border-color:#456a54}
 #neo-contact-bar a.neo-contact-chat svg{color:#fff}
@@ -30,22 +30,22 @@ body.neo-contact-ready #neo-analytics-choice{bottom:calc(98px + env(safe-area-in
   document.head.appendChild(css);
   const bar=document.createElement("nav");
   bar.id="neo-contact-bar";
-  bar.setAttribute("aria-label","Clinique Neo Morpha: review, WhatsApp and treatment prices");
+  bar.setAttribute("aria-label","Clinique Neo Morpha: reviews, WhatsApp and choose a treatment");
   const icons={
     review:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.35l-5.63 2.98 1.08-6.28L2.9 9.6l6.3-.9L12 3Z"/></svg>',
     chat:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.4a8.6 8.6 0 0 1-12.8 7.5l-4.3 1.2 1.2-4.3a8.65 8.65 0 1 1 15.9-4.4Z"/><path d="M9.1 8.1c.3-.2.65 0 .8.3l1 2c.13.25.05.52-.15.72l-.55.55c.7 1.3 1.67 2.25 3 2.95l.55-.55c.2-.2.48-.27.72-.15l2 1c.3.15.48.5.3.8-.35.65-1.05 1.05-1.8.95-3.75-.48-6.65-3.38-7.12-7.12-.1-.75.3-1.45.95-1.8Z"/></svg>',
-    prices:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2"/></svg>'
+    prices:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2M8 15h8M12 11v8"/></svg>'
   };
   const phone="918292682859";
   const options=[
     {key:"review",label:"Write a review",href:"https://search.google.com/local/writereview?placeid=ChIJ0zt6RwDh9DkRTzczdYNcD7s",aria:"Write a Google review for Clinique Neo Morpha (opens in a new tab)",external:true},
     {key:"chat",label:"Chat with us",href:"https://wa.me/"+phone+"?text="+encodeURIComponent("Hello Clinique Neo Morpha, I would like to enquire about a consultation."),aria:"Chat with Clinique Neo Morpha on WhatsApp (opens in a new tab)",external:true},
-    {key:"prices",label:"Price List",href:"/treatments-directory/#treatment-pricing",aria:"Open treatment price list and estimate calculator",external:false}
+    {key:"prices",label:"Choose a Treatment",href:"/treatments-directory/#all-procedures",aria:"Choose a treatment and build your estimate",external:false}
   ];
   options.forEach(o=>{
     const a=document.createElement("a");a.className="neo-contact-"+o.key;a.href=o.href;a.setAttribute("aria-label",o.aria);
     if(o.external){a.target="_blank";a.rel="noopener noreferrer"}
-    if(o.key==="prices")a.addEventListener("click",e=>{if(window.NeoTreatmentPlan?.openPriceList){e.preventDefault();window.NeoTreatmentPlan.openPriceList()}});
+    if(o.key==="prices")a.addEventListener("click",e=>{if(window.NeoTreatmentPlan?.openTreatmentCollection){e.preventDefault();window.NeoTreatmentPlan.openTreatmentCollection()}});
     a.innerHTML=icons[o.key]+"<span>"+o.label+"</span>";bar.appendChild(a);
   });
   document.body.appendChild(bar);

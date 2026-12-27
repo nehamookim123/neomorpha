@@ -1,5 +1,5 @@
 /* Load the same contact bar on every premium patient-facing page. */
-(()=>{if(document.getElementById("neo-contact-bar-loader"))return;const script=document.createElement("script");script.id="neo-contact-bar-loader";script.src="/neo-contact-bar.js?v=price-estimator-20261227";script.async=true;document.head.appendChild(script)})();
+(()=>{if(document.getElementById("neo-contact-bar-loader"))return;const script=document.createElement("script");script.id="neo-contact-bar-loader";script.src="/neo-contact-bar.js?v=treatment-boutique-20261228";script.async=true;document.head.appendChild(script)})();
 /* Clinic Desk: consent-based, minimal anonymous analytics and enquiry recording. */
 (()=>{
 "use strict";
@@ -263,20 +263,20 @@ top.insertBefore(entry,top.querySelector(".nl-menu-toggle")||null);
 const notice=make("div","nm-plan-notice");notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");document.body.append(notice);
 let noticeTimer;
 const dialog=make("dialog","nm-plan-dialog nm-estimator");dialog.id="nm-plan-dialog";dialog.setAttribute("aria-labelledby","nm-plan-title");dialog.dataset.mode="prices";
-const drawerHead=make("div","nm-plan-head"),headCopy=make("div"),kicker=make("p","nm-estimate-kicker","Clinique Neo Morpha"),title=make("h2","","Treatment prices & estimate");title.id="nm-plan-title";
-headCopy.append(kicker,title);const close=btn("nm-plan-close","×");close.setAttribute("aria-label","Close treatment estimate");drawerHead.append(headCopy,close);
-const intro=make("p","nm-plan-intro","Choose treatments and options to build an indicative estimate. Listed rates are inclusive of GST.");
-const tabs=make("div","nm-estimate-tabs"),browseTab=btn("nm-estimate-tab","Browse prices"),planTab=btn("nm-estimate-tab","My plan (0)");
+const drawerHead=make("div","nm-plan-head"),headCopy=make("div"),kicker=make("p","nm-estimate-kicker","Clinique Neo Morpha"),title=make("h2","","Choose a treatment");title.id="nm-plan-title";
+headCopy.append(kicker,title);const close=btn("nm-plan-close","×");close.setAttribute("aria-label","Close treatment collection");drawerHead.append(headCopy,close);
+const intro=make("p","nm-plan-intro","Explore our collections, choose your treatment options and build your personal estimate. Images are editorial illustrations or clinic imagery, not treatment results.");
+const tabs=make("div","nm-estimate-tabs"),browseTab=btn("nm-estimate-tab","Browse treatments"),planTab=btn("nm-estimate-tab","My plan (0)");
 tabs.append(browseTab,planTab);
 const layout=make("div","nm-estimate-layout"),browse=make("section","nm-price-picker"),cart=make("section","nm-estimate-cart");
-browse.setAttribute("aria-label","To add: clinic price list");cart.setAttribute("aria-label","Selected treatments");
-const controls=make("div","nm-price-filters"),search=make("input","nm-price-search");search.type="search";search.placeholder="Search fillers, Botox, CO₂…";search.setAttribute("aria-label","Search treatment prices");search.autocomplete="off";
-const category=make("select","nm-price-category");category.setAttribute("aria-label","Filter price categories");
-const reset=btn("nm-price-reset","Show all prices");reset.hidden=true;
+browse.setAttribute("aria-label","Browse treatment collections");cart.setAttribute("aria-label","Selected treatments");
+const controls=make("div","nm-price-filters"),search=make("input","nm-price-search nm-shop-search");search.type="search";search.placeholder="Find a treatment — fillers, Botox, CO₂, hair loss…";search.setAttribute("aria-label","Search treatments");search.autocomplete="off";
+const category=make("select","nm-price-category");category.hidden=true;category.setAttribute("aria-label","Filter treatment collections");const collectionTabs=make("div","nm-collection-tabs");collectionTabs.setAttribute("aria-label","Treatment collections");
+const reset=btn("nm-price-reset","Back to all treatments");reset.hidden=true;
 const results=make("div","nm-price-results");results.setAttribute("role","status");results.setAttribute("aria-live","polite");
-const rateList=make("div","nm-price-list");controls.append(search,category,reset,results);browse.append(make("h3","nm-estimate-pane-title","Select your treatments"),controls,rateList);
+const rateList=make("div","nm-price-list nm-shop-grid");controls.append(search,collectionTabs,category,reset,results);browse.append(make("h3","nm-estimate-pane-title","Select your treatments"),controls,rateList);
 const cartHead=make("div","nm-cart-head"),cartTitle=make("h3","nm-estimate-pane-title","Your selection"),clear=btn("nm-plan-clear","Clear plan");cartHead.append(cartTitle,clear);
-const list=make("div","nm-plan-list"),empty=make("p","nm-plan-empty","Your plan is empty. Add a listed treatment to see your estimated bill here.");
+const list=make("div","nm-plan-list"),empty=make("p","nm-plan-empty","Select treatments from the collection to see your basket and indicative total here.");
 cart.append(cartHead,list,empty);
 layout.append(browse,cart);
 const footer=make("div","nm-plan-actions nm-estimate-summary"),totalBlock=make("div","nm-estimate-total-block"),totalCopy=make("div"),totalLabel=make("span","nm-total-label","Tentative subtotal"),total=make("strong","nm-estimate-total","₹0"),detail=make("p","nm-estimate-detail","");total.setAttribute("role","status");total.setAttribute("aria-live","polite");
@@ -291,15 +291,15 @@ bookingActions.append(book,send,continueBtn);
 const privacy=make("p","nm-plan-note","Quantities are for estimation only, not medical doses. Prices are indicative; final suitability, combination, number of sessions, discounts and charges are confirmed by the clinic. Your selections stay in this browser tab until you share them.");
 footer.append(totalBlock,bookingActions,privacy);
 dialog.append(drawerHead,intro,tabs,layout,footer);document.body.append(dialog);
-let previousFocus=null,filterIds=null,rateRefresh=null;
+let previousFocus=null,filterIds=null,filterTitle="",rateRefresh=null;
 function setMode(mode){dialog.dataset.mode=mode==="prices"?"prices":"plan";browseTab.setAttribute("aria-pressed",String(mode==="prices"));planTab.setAttribute("aria-pressed",String(mode!=="prices"))}
 function closeDrawer(){if(dialog.open)dialog.close()}
-function clearRateFilter(){filterIds=null;reset.hidden=true;search.value="";category.value="";renderRates()}
-function openDrawer(mode="plan",filter=null){
+function clearRateFilter(){filterIds=null;filterTitle="";reset.hidden=true;search.value="";category.value="";renderRates();rateList.scrollTop=0}
+function openDrawer(mode="plan",filter=null,heading=""){
  mode=mode==="prices"?"prices":"plan";
  if(!dialog.open)previousFocus=document.activeElement;
  menus.forEach(m=>m.open=false);nav.classList.remove("is-open");header.querySelector(".nl-menu-toggle")?.setAttribute("aria-expanded","false");
- if(mode==="prices"){filterIds=filter?new Set(filter):null;reset.hidden=!filterIds;search.value="";category.value="";renderRates()}
+ if(mode==="prices"){filterIds=filter?new Set(filter):null;filterTitle=filter?heading:"";reset.hidden=!filterIds;search.value="";category.value="";renderRates();rateList.scrollTop=0}else if(!rateList.children.length)renderRates()
  setMode(mode);
  if(!dialog.open){dialog.showModal();document.body.classList.add("nm-plan-open");close.focus()}
  if(mode==="prices")refreshPublishedRates();
@@ -327,7 +327,7 @@ function persist(){try{sessionStorage.setItem(key,JSON.stringify(selection));ses
 clear.addEventListener("click",()=>{selection=[];quantities={};persist();sync();flash("Treatment plan cleared");browseTab.focus()});
 function selectInterest(id){
  const choices=optionsFor(id);
- if(choices.length>1){openDrawer("prices",choices);return}
+ if(choices.length>1){openDrawer("prices",choices,catalog.get(id)?.label||"Treatment options");return}
  toggleItem(choices[0]||id);
 }
 function addButton(item,full=false){
@@ -338,30 +338,147 @@ function refreshButton(b){
  const id=b.dataset.nmAdd,item=catalog.get(id);if(!item)return;
  const opts=optionsFor(id),multiple=opts.length>1,target=opts[0]||id,on=selection.includes(target);
  b.classList.toggle("nm-choose",multiple);
- b.textContent=multiple?(b.dataset.nmFull==="1"?"Choose price options":"Choose"):(b.dataset.nmFull==="1"?(on?"✓ In my plan":"＋ Add to my plan"):(on?"✓":"+"));
- if(multiple){b.removeAttribute("aria-pressed");b.setAttribute("aria-label","Choose price options for "+item.label);b.title="Choose options and prices"}
+ b.textContent=multiple?(b.dataset.nmFull==="1"?"Choose options":"Choose"):(b.dataset.nmFull==="1"?(on?"✓ In my plan":"＋ Add to my plan"):(on?"✓":"+"));
+ if(multiple){b.removeAttribute("aria-pressed");b.setAttribute("aria-label","Choose treatment options for "+item.label);b.title="Choose options and prices"}
  else{b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",(on?"Remove ":"Add ")+catalog.get(target).label+(on?" from my plan":" to my plan"));b.title=(on?"Remove from plan":"Add to plan")}
 }
+
+// An editorial, shoppable treatment collection. Prices are read from the existing
+// clinic catalogue; unpriced treatment interests stay quote-only.
+const collections=["Face","Skin","Hair","Body","Plastic surgery","Permanent makeup","Intimate health","Consultation & minor procedures"];
+const visuals={
+ face:"/assets/visuals/facial-contour.webp",ageing:"/assets/visuals/ageing.webp",
+ injectables:"/img/injectables.jpg",threads:"/assets/editorial/aptos.webp",boosters:"/assets/editorial/babyglow.webp",sculptra:"/assets/editorial/sculptra.webp",
+ skin:"/assets/visuals/pigmentation.webp",scar:"/assets/visuals/acne-scars.webp",hydra:"/assets/clinic/alice-hydrofacial.webp",laser:"/assets/concerns/unwanted-hair.webp",
+ hair:"/assets/visuals/hair-care.webp",hairloss:"/assets/concerns/hair-loss.webp",
+ body:"/assets/visuals/body-care.webp",bodyfat:"/assets/concerns/body-fat.webp",
+ surgery:"/img/loupe-wide.jpg",breast:"/assets/concerns/enlarged-breasts.webp",male:"/assets/concerns/male-breast.webp",abdomen:"/assets/concerns/loose-abdominal-skin.webp",
+ pmu:"/assets/visuals/pmu.webp",intimate:"/assets/concerns/intimate-concerns.webp",
+ clinic:"/assets/clinic/clinic-reception.webp",cover:"/assets/editorial/cover.webp"
+};
+const P=s=>s.split(" ").map(x=>"price:"+x);
+const proc=s=>"/procedures/"+s+"/";
+const cards=[
+ {title:"Dermal fillers",collection:"Face",image:visuals.face,ids:P("dermal-fillers"),href:proc("dermal-fillers"),keywords:"lip cheek chin jawline volume fillers"},
+ {title:"Botox & wrinkle relaxation",collection:"Face",image:visuals.ageing,ids:P("botox-upper-face botox-lower-face botox-full-face botox-neck masseter-botox gummy-smile-correction shoulder-botox botox-neck-lift"),href:proc("wrinkle-relaxation"),keywords:"anti wrinkle botulinum toxin forehead frown lines crow feet masseter"},
+ {title:"CO₂ laser",collection:"Skin",image:visuals.scar,ids:P("co2-laser co2-laser-mole-removal"),href:proc("fractional-co2"),keywords:"co2 carbon dioxide fractional resurfacing laser scars"},
+ {title:"HydraFacial",collection:"Skin",image:visuals.hydra,ids:P("hydrafacial"),href:proc("hydra-facial"),keywords:"hydra facial hydration cleansing"},
+ {title:"TEOXANE Baby Glow",collection:"Face",image:visuals.boosters,ids:P("teoxane-baby-glow"),href:proc("teoxane-babyglow"),keywords:"teoxane babyglow skin booster glow"},
+ {title:"Chemical peels",collection:"Skin",image:visuals.skin,ids:P("chemical-peel tranexa-peel-injection-pigmentation-dark-circles cosmelan-peel"),href:proc("chemical-peels"),keywords:"pigmentation dark circles cosmelan tranexa acid peel"},
+ {title:"Hair PRP + GFC",collection:"Hair",image:visuals.hairloss,ids:P("hair-prp-gfc"),href:proc("prp-hair"),keywords:"hair loss growth platelet rich plasma"},
+ {title:"HIFU – face",collection:"Face",image:visuals.ageing,ids:P("hifu-face"),href:proc("hifu"),keywords:"tightening focused ultrasound face facial"},
+ {title:"Skin boosters",collection:"Face",image:visuals.boosters,ids:P("skin-boosters-regular glow-tox"),href:proc("skin-boosters"),keywords:"regular skin booster glow tox rejuvenation"},
+ {title:"Thread lifts",collection:"Face",image:visuals.threads,ids:P("thread-lifts"),href:proc("threads"),keywords:"thread lift facial lifting"},
+ {title:"Sculptra & PLLA",collection:"Face",image:visuals.sculptra,ids:[proc("sculptra-plla")],href:proc("sculptra-plla"),keywords:"collagen biostimulator"},
+ {title:"APTOS threads",collection:"Face",image:visuals.threads,ids:[proc("aptos-threads")],href:proc("aptos-threads"),keywords:"aptos namica thread lifting"},
+ {title:"Lip enhancement",collection:"Face",image:visuals.face,ids:[proc("lip-enhancement")],href:proc("lip-enhancement"),keywords:"lip filler lip contour"},
+ {title:"Cheek enhancement",collection:"Face",image:visuals.ageing,ids:[proc("cheek-enhancement")],href:proc("cheek-enhancement"),keywords:"cheek filler contour"},
+ {title:"Jawline contouring",collection:"Face",image:visuals.face,ids:[proc("jawline-contouring")],href:proc("jawline-contouring"),keywords:"jawline filler chin"},
+ {title:"Facial PRP",collection:"Face",image:visuals.ageing,ids:[proc("facial-prp")],href:proc("facial-prp"),keywords:"facial plasma collagen"},
+ {title:"Polynucleotides & PDRN",collection:"Face",image:visuals.boosters,ids:[proc("polynucleotides-pdrn")],href:proc("polynucleotides-pdrn"),keywords:"skin quality booster"},
+ {title:"BB Glow & microneedling",collection:"Skin",image:visuals.skin,ids:P("bb-glow-with-microneedling"),href:proc("microneedling"),keywords:"bb glow skin rejuvenation"},
+ {title:"Scar laser",collection:"Skin",image:visuals.scar,ids:P("scar-laser-small-scar scar-laser-large-scar"),href:proc("fractional-co2"),keywords:"small large scar acne marks"},
+ {title:"Laser hair reduction",collection:"Skin",image:visuals.laser,ids:P("laser-hair-removal"),href:proc("laser-hair-reduction"),keywords:"laser hair removal unwanted hair"},
+ {title:"Q-Switch laser",collection:"Skin",image:visuals.skin,ids:[proc("q-switch-laser")],href:proc("q-switch-laser"),keywords:"pigmentation tattoo laser"},
+ {title:"Hair fillers",collection:"Hair",image:visuals.hair,ids:P("hair-fillers-each"),href:proc("hair-fillers"),keywords:"scalp thinning hair"},
+ {title:"Hair exosomes",collection:"Hair",image:visuals.hairloss,ids:P("hair-exosomes dute-exosomes-dutexome-hair"),href:proc("exosome-therapies"),keywords:"dute dutexome exosome hair loss"},
+ {title:"Hair transplantation",collection:"Hair",image:visuals.hair,ids:[proc("hair-transplantation")],href:proc("hair-transplantation"),keywords:"hair transplant restoration"},
+ {title:"HIFU – body",collection:"Body",image:visuals.body,ids:P("hifu-body"),href:proc("body-hifu"),keywords:"body focused ultrasound"},
+ {title:"Jordi Shape sculpting",collection:"Body",image:visuals.bodyfat,ids:[proc("jordi-shape")],href:proc("jordi-shape"),keywords:"body ems contouring"},
+ {title:"Body contouring consultation",collection:"Body",image:visuals.body,ids:[proc("body-contouring-surgery")],href:proc("body-contouring-surgery"),keywords:"body fat contour"},
+ {title:"Gynaecomastia surgery",collection:"Plastic surgery",image:visuals.male,ids:[proc("gynaecomastia")],href:proc("gynaecomastia"),keywords:"male breast reduction puffy nipple chest"},
+ {title:"Rhinoplasty",collection:"Plastic surgery",image:visuals.face,ids:[proc("rhinoplasty")],href:proc("rhinoplasty"),keywords:"nose reshaping"},
+ {title:"Breast surgery",collection:"Plastic surgery",image:visuals.breast,ids:[proc("breast-augmentation"),proc("breast-reduction"),proc("breast-lift")],href:"/plastic-surgery/#breast",keywords:"augmentation reduction lift breast"},
+ {title:"Liposuction",collection:"Plastic surgery",image:visuals.bodyfat,ids:[proc("liposuction"),proc("vaser-liposuction")],href:proc("liposuction"),keywords:"vaser fat contour"},
+ {title:"Tummy tuck",collection:"Plastic surgery",image:visuals.abdomen,ids:[proc("tummy-tuck")],href:proc("tummy-tuck"),keywords:"abdominoplasty loose abdomen"},
+ {title:"Facelift",collection:"Plastic surgery",image:visuals.ageing,ids:[proc("facelift")],href:proc("facelift"),keywords:"facial surgery lift"},
+ {title:"Eyelid surgery",collection:"Plastic surgery",image:visuals.ageing,ids:[proc("blepharoplasty")],href:proc("blepharoplasty"),keywords:"blepharoplasty eye"},
+ {title:"Scar revision",collection:"Plastic surgery",image:visuals.scar,ids:[proc("scar-revision")],href:proc("scar-revision"),keywords:"scar surgical reconstruction"},
+ {title:"Microblading",collection:"Permanent makeup",image:visuals.pmu,ids:P("microblading"),href:proc("microblading"),keywords:"eyebrows permanent makeup"},
+ {title:"Lip blush",collection:"Permanent makeup",image:visuals.face,ids:P("permanent-lip-blush"),href:proc("lip-blush"),keywords:"permanent lip makeup colour"},
+ {title:"Vitiligo micropigmentation",collection:"Permanent makeup",image:visuals.pmu,ids:P("vitiligo-micropigmentation"),href:proc("permanent-makeup"),keywords:"vitiligo camouflage"},
+ {title:"Intimate health consultation",collection:"Intimate health",image:visuals.intimate,ids:[proc("vaginal-tightening"),proc("intimate-reconstruction")],href:"/intimate-health/",keywords:"private intimate consultation"},
+ {title:"Consultation with Dr. Neha",collection:"Consultation & minor procedures",image:visuals.clinic,ids:P("consultation"),href:"/appointments/",keywords:"doctor aesthetic consultation"},
+ {title:"Earlobe repair",collection:"Consultation & minor procedures",image:visuals.surgery,ids:P("earlobe-repair-single-ear earlobe-repair-both-ears"),href:proc("earlobe-repair"),keywords:"single both ear repair"},
+ {title:"Piercing",collection:"Consultation & minor procedures",image:visuals.surgery,ids:P("ear-piercing-single-ear ear-piercing-both-ears nose-piercing"),href:"/treatments-directory/#treatment-pricing",keywords:"ear nose piercing"}
+];
+function collectionForRate(r){
+ if(r.category==="Hair restoration")return "Hair";
+ if(r.category==="Permanent makeup")return "Permanent makeup";
+ if(r.category==="Consultation"||r.category==="Minor procedures")return "Consultation & minor procedures";
+ if(r.category==="HIFU")return r.id.includes("body")?"Body":"Face";
+ if(/botox|fillers|thread/i.test(r.category))return "Face";
+ return "Skin";
+}
+function imageForCollection(collection){
+ return {"Face":visuals.face,"Skin":visuals.skin,"Hair":visuals.hair,"Body":visuals.body,"Plastic surgery":visuals.surgery,"Permanent makeup":visuals.pmu,"Intimate health":visuals.intimate,"Consultation & minor procedures":visuals.clinic}[collection]||visuals.cover;
+}
+function activeCardIds(card){
+ const liveRateIds=new Set(rateRows.map(r=>r.id));
+ return card.ids.map(id=>id.startsWith("/")?idFor(id):id).filter(id=>catalog.has(id)&&(!id.startsWith("price:")||liveRateIds.has(id)));
+}
+function cardPrice(ids){
+ const options=ids.map(id=>catalog.get(id)).filter(Boolean),priced=options.filter(x=>x.amount!=null);
+ if(!priced.length)return "Quote after assessment";
+ if(options.length===1)return priced[0].price||money(priced[0].amount);
+ const lo=Math.min(...priced.map(x=>x.amount)),hi=Math.max(...priced.map(x=>x.amount));
+ if(priced.length<options.length||priced.some(x=>x.starting))return "From "+money(lo);
+ return lo===hi?money(lo):money(lo)+" – "+money(hi);
+}
+function renderCard(card,ids,detail=false){
+ const article=make("article","nm-shop-card"),image=make("div","nm-shop-image"),img=make("img");
+ img.alt="";img.loading="lazy";img.decoding="async";img.width=360;img.height=270;img.src=card.image||imageForCollection(card.collection);
+ img.addEventListener("error",()=>{img.hidden=true;image.classList.add("nm-shop-image-fallback")},{once:true});image.append(img);
+ article.append(image);
+ const copy=make("div","nm-shop-copy"),title=make("h4","nm-shop-name",card.title),price=make("p","nm-shop-price",cardPrice(ids));copy.append(title,price);
+ const actions=make("div","nm-shop-actions");
+ if(ids.length>1){
+  const choose=btn("nm-shop-choose","Choose options · "+ids.length);choose.addEventListener("click",()=>openDrawer("prices",ids,card.title));actions.append(choose);
+ }else{
+  const b=addButton(catalog.get(ids[0]),true);b.classList.add("nm-shop-add");actions.append(b);
+ }
+ if(!detail&&card.href){const learn=anchor(card.href,"nm-shop-learn","Treatment details");actions.append(learn)}
+ copy.append(actions);article.append(copy);return article;
+}
+function renderCollections(){
+ const active=category.value;
+ collectionTabs.replaceChildren();
+ for(const collection of ["",...collections]){
+  const b=btn("nm-collection-tab",collection||"All treatments");b.setAttribute("aria-pressed",String(collection===active&&!filterIds));
+  b.addEventListener("click",()=>{filterIds=null;filterTitle="";reset.hidden=true;category.value=collection;renderRates();rateList.scrollTop=0});
+  collectionTabs.append(b);
+ }
+}
 function setupCategories(){
- const previous=category.value;
- category.replaceChildren(new Option("All categories",""),...[...new Set(rateRows.map(r=>r.category))].map(s=>new Option(s,s)));
- if([...category.options].some(o=>o.value===previous))category.value=previous;
+ const previous=category.value;category.replaceChildren(new Option("All treatments",""),...collections.map(s=>new Option(s,s)));
+ if([...category.options].some(o=>o.value===previous))category.value=previous;renderCollections();
 }
 function renderRates(){
- const words=tidy(search.value).split(/\s+/).filter(Boolean);
- const matches=rateRows.filter(r=>(!filterIds||filterIds.has(r.id))&&(!category.value||r.category===category.value)&&words.every(w=>tidy(r.label+" "+r.category).includes(w)));
- rateList.replaceChildren();results.textContent=matches.length+" listed option"+(matches.length===1?"":"s");
- if(!matches.length){rateList.append(make("p","nm-no-result","No matching listed rates. Try another search or contact the clinic for a personalised quote."));return}
- let lastCategory="";
- for(const r of matches){
-  if(r.category!==lastCategory){lastCategory=r.category;rateList.append(make("h4","nm-price-group-label",r.category))}
-  const row=make("div","nm-price-option"),copy=make("div"),name=make("strong","nm-rate-name",r.label),price=make("span","nm-rate-amount",r.price);
-  copy.append(name,price);row.append(copy,addButton(catalog.get(r.id)));rateList.append(row);
+ const words=tidy(search.value).split(/\s+/).filter(Boolean),rows=[];
+ const allCards=cards.map(card=>({...card,ids:activeCardIds(card)})).filter(card=>card.ids.length);
+ const represented=new Set(allCards.flatMap(c=>c.ids));
+ for(const rate of rateRows)if(!represented.has(rate.id))allCards.push({title:rate.label,collection:collectionForRate(rate),image:imageForCollection(collectionForRate(rate)),ids:[rate.id],href:"/treatments-directory/#treatment-pricing",keywords:rate.category});
+ if(filterIds){
+  for(const id of filterIds){const item=catalog.get(id);if(!item)continue;const base=allCards.find(c=>c.ids.includes(id));const collection=base?.collection||(id.startsWith("price:")?collectionForRate(item):"Face");
+   if(words.every(w=>tidy(item.label+" "+collection+" "+(base?.keywords||"")).includes(w)))rows.push({card:{title:item.label,collection,image:base?.image||imageForCollection(collection),href:base?.href},ids:[id],detail:true});
+  }
+ }else{
+  for(const card of allCards){
+   if(category.value&&card.collection!==category.value)continue;
+   const terms=tidy(card.title+" "+card.collection+" "+(card.keywords||"")+" "+card.ids.map(id=>catalog.get(id)?.label||"").join(" "));
+   if(words.every(w=>terms.includes(w)))rows.push({card,ids:card.ids,detail:false});
+  }
  }
+ renderCollections();
+ results.textContent=(filterIds&&filterTitle?filterTitle+" · ":"")+rows.length+" "+(filterIds?"option":"treatment")+(rows.length===1?"":"s");
+ rateList.replaceChildren();
+ if(!rows.length){rateList.append(make("p","nm-no-result","No matching treatments. Try a broader search or explore another collection."));return}
+ for(const row of rows)rateList.append(renderCard(row.card,row.ids,row.detail));
  rateList.querySelectorAll("[data-nm-add]").forEach(refreshButton);
 }
-search.addEventListener("input",renderRates);category.addEventListener("change",()=>{filterIds=null;reset.hidden=true;renderRates()});reset.addEventListener("click",clearRateFilter);
-setupCategories();renderRates();
+
+search.addEventListener("input",()=>{renderRates();rateList.scrollTop=0});category.addEventListener("change",()=>{filterIds=null;filterTitle="";reset.hidden=true;renderRates()});reset.addEventListener("click",clearRateFilter);
+setupCategories();
 function refreshPublishedRates(){
  if(rateRefresh)return rateRefresh;
  rateRefresh=(async()=>{
@@ -463,7 +580,7 @@ for(const link of document.querySelectorAll("#directory-list>a[data-search-item]
 // Add exact published price rows directly to the same estimate.
 const priceSection=document.querySelector("#treatment-pricing");
 if(priceSection){
- const priceCta=make("div","nm-price-cta"),open=btn("button","Build my estimate");open.addEventListener("click",()=>openDrawer("prices"));priceCta.append(open,make("span","nm-price-cta-caption","Select treatments below or use the interactive estimator."));
+ const priceCta=make("div","nm-price-cta"),open=btn("button","Choose a treatment");open.addEventListener("click",()=>openDrawer("prices"));priceCta.append(open,make("span","nm-price-cta-caption","Explore visual treatment collections and create your estimate."));
  priceSection.querySelector(".nm-rate-grid")?.before(priceCta);
  for(const tr of priceSection.querySelectorAll(".nm-rate-group tbody tr")){
   const label=tr.querySelector('th[scope="row"]')?.textContent.trim(),td=tr.querySelector("td");if(!label||!td)continue;
@@ -475,10 +592,10 @@ if(priceSection){
 const cta=document.querySelector("main .nl-page-hero .nl-cta");
 if(detailPage&&cta&&catalog.has(idFor(current)))cta.append(addButton(catalog.get(idFor(current)),true));
 const homeExplore=document.querySelector(".clinic-home-hero .nl-cta");
-if(homeExplore){const estimateLink=homeExplore.querySelector('a[href="/treatments-directory/#treatment-pricing"]');if(estimateLink){estimateLink.textContent="Build an estimate";estimateLink.addEventListener("click",e=>{e.preventDefault();openDrawer("prices")})}const b=btn("button outline nm-hero-explore","Discover treatments");b.addEventListener("click",()=>{const t=header.querySelector(".nl-menu-toggle");if(t&&getComputedStyle(t).display!=="none"&&!nav.classList.contains("is-open"))t.click();const m=menus[0];if(m){m.open=true;m.querySelector("summary")?.focus({preventScroll:true});}});const old=homeExplore.querySelector('a[href="/concerns/"]');if(old)old.replaceWith(b);else homeExplore.prepend(b)}
+if(homeExplore){const estimateLink=homeExplore.querySelector('a[href="/treatments-directory/#treatment-pricing"]');if(estimateLink){estimateLink.textContent="Choose a treatment";estimateLink.addEventListener("click",e=>{e.preventDefault();openDrawer("prices")})}const b=btn("button outline nm-hero-explore","Discover treatments");b.addEventListener("click",()=>{const t=header.querySelector(".nl-menu-toggle");if(t&&getComputedStyle(t).display!=="none"&&!nav.classList.contains("is-open"))t.click();const m=menus[0];if(m){m.open=true;m.querySelector("summary")?.focus({preventScroll:true});}});const old=homeExplore.querySelector('a[href="/concerns/"]');if(old)old.replaceWith(b);else homeExplore.prepend(b)}
 const service=document.getElementById("service");
 if(service){refreshBooking();if(new URLSearchParams(location.search).get("plan")==="1"&&selection.length)service.value=bookingValue;service.addEventListener("change",refreshBooking)}
-window.NeoTreatmentPlan={openPriceList:()=>openDrawer("prices"),bookingLabels:()=>service?.value===bookingValue?labels():[],bookingEstimate:()=>service?.value===bookingValue&&selection.length?estimateDescription():""};
+window.NeoTreatmentPlan={openTreatmentCollection:()=>openDrawer("prices"),openPriceList:()=>openDrawer("prices"),bookingLabels:()=>service?.value===bookingValue?labels():[],bookingEstimate:()=>service?.value===bookingValue&&selection.length?estimateDescription():""};
 window.addEventListener("pageshow",e=>{if(e.persisted){selection=readSelection();quantities=readQuantities();sync()}});
 sync();
 })();
