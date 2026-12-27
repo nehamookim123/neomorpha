@@ -39,7 +39,8 @@ function conversion(kind,record){
  try{
   if(kind!=="appointment")gtag("event","conversion",{send_to:CONV[kind]});
   else if(record?.kind==="Appointment"&&record.consent===true&&consented()&&!sentBookings.has(record.requestId)){
-   gtag("event","conversion",{send_to:CONV.appointment,transaction_id:record.requestId,value:1,currency:"INR"});
+   window.neoConversionState="Event queued";
+   gtag("event","conversion",{send_to:CONV.appointment,transaction_id:record.requestId,value:1,currency:"INR",event_callback:()=>{window.neoConversionState="Event callback received"}});
    sentBookings.add(record.requestId);
   }
  }catch{}
