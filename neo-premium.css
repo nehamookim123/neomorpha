@@ -551,3 +551,8 @@ body.nm-plan-open{overflow:hidden}
 @media print{.clean-header{display:none!important}}
 
 .clean-treatment-group summary:after{margin-left:auto}
+
+/* Keep the desktop navigation free of a duplicate booking action. */
+@media(min-width:1101px){.clean-header .nl-nav .nl-wrap>a.clean-mobile-book{display:none!important}}
+@media(max-width:1100px){.clean-header .nl-nav .nl-wrap>a.clean-mobile-book{display:flex!important}}
+.clean-old-price-link:not(:target){display:none}
