@@ -468,3 +468,86 @@ body.nm-plan-open{overflow:hidden}
  .nm-mega-content{width:100%;order:2}
  .nm-mega-footer{margin-top:8px}
 }
+
+/* Patient-first redesign. One treatment directory, one price guide. */
+.clean-header{position:sticky;top:0;background:#fffdf9;border-bottom:1px solid #e6dbd2;z-index:50;box-shadow:none}
+.clean-header .nl-top{width:min(1440px,94%);display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:83px;margin:auto}
+.clean-header .nl-top .brand{flex-shrink:0;gap:9px;text-decoration:none}
+.clean-header .nl-top .brand img{width:55px;height:55px}
+.clean-header .nl-top .brand-name strong{font-size:1.25rem}
+.clean-header .nl-nav{position:static;display:block;background:transparent;border:0;flex:1;max-height:none;overflow:visible}
+.clean-header .nl-nav .nl-wrap{width:auto;margin:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.9vw,28px)}
+.clean-header .nl-nav .nl-wrap>a,.clean-header .nl-nav .nl-nav-doctors{display:flex;align-items:center;color:#592438;font:500 .88rem/1.3 var(--sans);text-decoration:none;padding:12px 0;border:0;white-space:nowrap;min-height:44px;text-shadow:none}
+.clean-header .nl-nav .nl-wrap>a:hover,.clean-header .nl-nav .nl-wrap>a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px}
+.clean-header .nl-top>.clean-header-book{white-space:nowrap;max-width:none;background:#592438;color:#fffaf4;padding:13px 18px;line-height:1.2;font-size:.86rem}
+.clean-header .nl-menu-toggle,.clean-header .nl-nav .clean-mobile-book{display:none}
+.clean-header a:focus-visible,.clean-header button:focus-visible,.clean-treatment-group summary:focus-visible,.clean-concern-grid a:focus-visible{outline:2px solid #956d46;outline-offset:4px}
+.clean-home-section{width:min(1180px,91%);margin:auto;padding:clamp(34px,5vw,74px) 0;border-bottom:1px solid #e4d7cd}
+.clean-home-section h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,4vw,3.8rem);line-height:1.03;color:#592438;margin:0 0 12px;letter-spacing:-.025em}
+.clean-section-title p,.clean-home-section p{margin:0 0 17px;color:#66585c;line-height:1.55;font-size:1rem}
+.clean-concern-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;border-top:1px solid #e3d3ca;margin:23px 0}
+.clean-concern-grid a{font:500 1.1rem/1.3 var(--sans);color:#592438;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid #e3d3ca;text-decoration:none;padding:14px 3px}
+.clean-concern-grid a span{color:#96744d;flex:none}
+.clean-concern-grid a:hover{background:#f3ebe4}
+.clean-reviews,.clean-visit{display:flex;align-items:center;justify-content:space-between;gap:32px}
+.clean-featured{padding-top:35px;padding-bottom:35px}
+.clean-page-intro{background:#f5ede7;border-bottom:1px solid #e4d7cd;padding:clamp(32px,5vw,68px) 0}
+.clean-page-intro h1{font:400 clamp(2.75rem,5.4vw,5rem)/.98 var(--serif);letter-spacing:-.035em;color:#592438;margin:0 0 14px}
+.clean-page-intro p{font:400 1.05rem/1.5 var(--sans);color:#65565b;margin:0;max-width:720px}
+.clean-directory .nl-wrap{max-width:1000px}
+.clean-directory{padding:30px 0 64px}
+.clean-directory label{display:block;color:#592438;font-weight:500;margin:0 0 8px}
+.clean-directory #directory-search{margin:0 0 8px;max-width:100%;min-height:48px}
+.clean-directory #directory-count{color:#6a5755;min-height:1em;font-size:.88rem}
+.clean-treatment-group{border-bottom:1px solid #d8c8bd;margin:0}
+.clean-treatment-group:first-child{border-top:1px solid #d8c8bd}
+.clean-treatment-group[hidden],.clean-treatment-group a[hidden]{display:none!important}
+.clean-treatment-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px 4px;min-height:58px;font:500 1.1rem/1.3 var(--sans);color:#592438}
+.clean-treatment-group summary::-webkit-details-marker{display:none}
+.clean-treatment-group summary span{margin-left:auto;font:400 .8rem/1 var(--sans);color:#8b7165}
+.clean-treatment-group summary:after{content:"+";color:#9b764b;font-size:1.4rem;line-height:1}
+.clean-treatment-group[open] summary:after{content:"−"}
+.clean-treatment-group .nl-dir{margin:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.clean-treatment-group .nl-dir a{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 1rem/1.35 var(--sans);border:0;border-top:1px solid #e8dfd7;padding:10px 5px;background:transparent;color:#592438;text-decoration:none}
+.clean-treatment-group .nl-dir a:hover{background:#f5ede7;text-decoration:underline}
+.clean-dir-help{padding:20px 0 0;color:#65565b}
+.clean-old-price-link{font-size:.89rem;color:#65565b}
+.clean-price-guide .nm-rate-group{border:1px solid #e4d8ce;background:#fffdf9}
+.clean-price-guide .nm-rate-group th{line-height:1.4}
+.clean-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.clean-review-card{border:1px solid #e0d1c7;background:#fffdf9;padding:clamp(22px,4vw,42px)}
+.clean-review-card h2{color:#592438;font-size:clamp(1.8rem,3vw,2.7rem)}
+.clean-review-card p{margin:10px 0 20px;line-height:1.5}
+.clean-review-card .ed-underline{display:block;margin-top:20px;width:max-content;max-width:100%}
+.nl-page-hero.clean-detail-hero:not(:has(figure)){display:block;padding:clamp(24px,5vw,52px);min-height:0}
+.nl-page-hero.clean-detail-hero h1{font-size:clamp(2.5rem,5.2vw,4.8rem);line-height:1.02}
+.nl-page-hero.clean-detail-hero{margin-bottom:20px}
+@media(max-width:1100px){
+ .clean-header .nl-top,.fashion-home .clean-header .nl-top{min-height:72px;gap:12px;width:92%}
+ .clean-header .nl-top>.clean-header-book{display:none}
+ .clean-header .nl-menu-toggle{display:block;min-height:44px;font:500 .95rem var(--sans);padding:10px 16px;background:transparent;border:1px solid #c8b4a6;color:#592438;cursor:pointer}
+ .clean-header .nl-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf9!important;border-top:1px solid #e4d5cc;max-height:min(76vh,530px);overflow:auto;box-shadow:0 8px 14px #321d2618}
+ .clean-header .nl-nav.is-open{display:block}
+ .clean-header .nl-nav .nl-wrap{display:block;width:92%;margin:auto;padding:4px 0 12px}
+ .clean-header .nl-nav .nl-wrap>a,.clean-header .nl-nav .nl-nav-doctors{min-height:52px;padding:14px 3px;border-bottom:1px solid #e6dbd2;font-size:1rem;white-space:normal}
+ .clean-header .nl-nav .clean-mobile-book{display:flex;color:#fffaf4!important;background:#592438;justify-content:center;border:0;padding:12px;margin:10px 0 0}
+ .clean-header .nl-top .brand img{width:48px;height:48px}
+}
+@media(max-width:650px){
+ .clean-header .nl-top .brand-name strong{font-size:1.12rem}
+ .clean-header .nl-top .brand-name .brand-clinique{font-size:.65rem}
+ .clean-header .nl-top .brand-name .brand-tag{font-size:.7rem}
+ .clean-home-section{width:90%}
+ .clean-concern-grid{column-gap:16px}
+ .clean-concern-grid a{font-size:.94rem;min-height:53px;align-items:center}
+ .clean-reviews,.clean-visit{display:block}
+ .clean-reviews .button,.clean-visit .ed-underline{margin-top:12px}
+ .clean-treatment-group .nl-dir,.clean-review-grid{grid-template-columns:1fr}
+ .clean-directory{padding-top:22px}
+ .clean-page-intro p{font-size:1rem}
+ .clean-price-guide .nm-rate-group{padding:16px}
+ .clean-price-guide .nm-rate-group table{font-size:.9rem}
+}
+@media print{.clean-header{display:none!important}}
+
+.clean-treatment-group summary:after{margin-left:auto}
